@@ -105,13 +105,13 @@ def main() -> int:
         "close": [b["c"] for b in window],
         "volume": [b.get("v") or 0 for b in window],
     })
-    x_ts = pd.to_datetime([b["t"] for b in window], utc=True)
+    x_ts = pd.Series(pd.to_datetime([b["t"] for b in window], utc=True))
     last_t = x_ts.iloc[-1].to_pydatetime()
     if last_t.tzinfo is None:
         last_t = last_t.replace(tzinfo=timezone.utc)
-    y_ts = pd.to_datetime(
+    y_ts = pd.Series(pd.to_datetime(
         [last_t + timedelta(minutes=5 * (i + 1)) for i in range(44)], utc=True
-    )
+    ))
 
     print(f"Loading Kronos-small on {device}  lookback={lookback}  bars_ahead=44", flush=True)
     try:
@@ -149,7 +149,7 @@ def main() -> int:
             f"Kronos returned an unexpected shape ({len(paths)} paths). No fan will be drawn."
         )
 
-    times = [t.strftime("%Y-%m-%dT%H:%M:%SZ") for t in y_ts.to_pydatetime()]
+    times = [t.strftime("%Y-%m-%dT%H:%M:%SZ") for t in y_ts.dt.to_pydatetime()]
     write_forecast({
         "available": True,
         "model": "NeoQuasar/Kronos-small",
