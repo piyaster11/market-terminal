@@ -27,10 +27,25 @@ def write_forecast(obj: dict) -> None:
 
 
 def fail(reason: str, **extra) -> int:
+    asof = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    dest = DATA / "forecast.json"
+    prev = {}
+    if dest.exists():
+        try:
+            prev = json.loads(dest.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    if prev.get("available") and prev.get("paths"):
+        prev["last_error"] = reason
+        prev["last_error_at"] = asof
+        prev.update(extra)
+        write_forecast(prev)
+        print("Kronos failed but a previous real fan was kept:", reason, file=sys.stderr)
+        return 0
     write_forecast({
         "available": False,
         "reason": reason,
-        "asof": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "asof": asof,
         **extra,
     })
     print("Kronos unavailable:", reason, file=sys.stderr)
@@ -39,10 +54,24 @@ def fail(reason: str, **extra) -> int:
 
 def main() -> int:
     intra_path = DATA / "btc_intraday.json"
-    if not intra_path.exists():
-        return fail("btc_intraday.json is missing. Run scripts/refresh_data.py first.")
-    intra = json.loads(intra_path.read_text(encoding="utf-8"))
+    intra = {}
+    if intra_path.exists():
+        try:
+            intra = json.loads(intra_path.read_text(encoding="utf-8"))
+        except Exception:
+            intra = {}
     bars = intra.get("bars") or []
+    if len(bars) < 50:
+        try:
+            sys.path.insert(0, str(ROOT / "scripts"))
+            import refresh_data as rd
+            bars, src = rd.fetch_btc_5m(400)
+            intra = {"symbol": "BTCUSD", "interval": "5m", "bars": bars, "asof": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "ok", "source": src}
+            intra_path.parent.mkdir(parents=True, exist_ok=True)
+            intra_path.write_text(json.dumps(intra, separators=(",", ":")), encoding="utf-8")
+            print(f"Fetched {len(bars)} 5m bars from {src}", flush=True)
+        except Exception as e:
+            return fail(f"Not enough BTC 5-minute bars to run Kronos ({len(bars)}).", error=str(e)[:400])
     if len(bars) < 50:
         return fail(f"Not enough BTC 5-minute bars to run Kronos ({len(bars)}).")
 

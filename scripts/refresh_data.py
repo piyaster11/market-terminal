@@ -703,10 +703,25 @@ def get_crypto(row) -> dict | None:
 
 
 def binance_klines(symbol: str, interval: str, limit: int = 400, start_ms: int | None = None) -> list[dict]:
-    url = f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval={interval}&limit={limit}"
-    if start_ms is not None:
-        url += f"&startTime={start_ms}"
-    raw = http_json(url, timeout=20)
+    urls = [
+        f"https://api.binance.com/api/v3/klines?symbol={symbol}&interval={interval}&limit={limit}",
+        f"https://data-api.binance.vision/api/v3/klines?symbol={symbol}&interval={interval}&limit={limit}",
+        f"https://api.binance.us/api/v3/klines?symbol={symbol}&interval={interval}&limit={limit}",
+    ]
+    last_err = None
+    raw = None
+    for url in urls:
+        if start_ms is not None:
+            url += f"&startTime={start_ms}"
+        try:
+            raw = http_json(url, timeout=15)
+            if raw:
+                break
+        except Exception as e:
+            last_err = e
+            raw = None
+    if not raw:
+        raise last_err or RuntimeError("binance klines empty")
     bars = []
     for k in raw:
         bars.append({
@@ -714,6 +729,48 @@ def binance_klines(symbol: str, interval: str, limit: int = 400, start_ms: int |
             "o": float(k[1]), "h": float(k[2]), "l": float(k[3]), "c": float(k[4]), "v": float(k[5]),
         })
     return bars
+
+
+def okx_5m(inst: str = "BTC-USDT", limit: int = 400) -> list[dict]:
+    raw = http_json(f"https://www.okx.com/api/v5/market/candles?instId={inst}&bar=5m&limit={min(limit, 300)}", timeout=15)
+    rows = raw.get("data") or []
+    bars = []
+    for k in rows:
+        bars.append({
+            "t": datetime.fromtimestamp(int(k[0]) / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "o": float(k[1]), "h": float(k[2]), "l": float(k[3]), "c": float(k[4]), "v": float(k[5]),
+        })
+    bars.sort(key=lambda b: b["t"])
+    return bars
+
+
+def coinbase_5m(product: str = "BTC-USD", limit: int = 400) -> list[dict]:
+    raw = http_json(f"https://api.exchange.coinbase.com/products/{product}/candles?granularity=300", timeout=15)
+    bars = []
+    for k in raw[:limit]:
+        bars.append({
+            "t": datetime.fromtimestamp(int(k[0]), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "o": float(k[3]), "h": float(k[2]), "l": float(k[1]), "c": float(k[4]), "v": float(k[5]),
+        })
+    bars.sort(key=lambda b: b["t"])
+    return bars
+
+
+def fetch_btc_5m(limit: int = 400) -> tuple[list[dict], str]:
+    errors = []
+    for name, fn in (
+        ("binance", lambda: binance_klines("BTCUSDT", "5m", limit)),
+        ("okx", lambda: okx_5m("BTC-USDT", limit)),
+        ("coinbase", lambda: coinbase_5m("BTC-USD", limit)),
+    ):
+        try:
+            bars = fn()
+            if bars and len(bars) >= 50:
+                return bars[-limit:], name
+            errors.append(f"{name}: {len(bars) if bars else 0} bars")
+        except Exception as e:
+            errors.append(f"{name}: {e}")
+    raise RuntimeError(" | ".join(errors) or "all 5m venues failed")
 
 
 def binance_daily_paged(symbol: str, years: int = 10) -> list[dict]:
@@ -1216,13 +1273,19 @@ def main() -> int:
     write_json(DATA / "macro.json", macro)
 
     print("Fetching BTC 5m bars...", flush=True)
+    existing_intra = None
+    existing_path = DATA / "btc_intraday.json"
+    if existing_path.exists():
+        try:
+            existing_intra = json.loads(existing_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_intra = None
     btc_intraday = {"symbol": "BTCUSD", "interval": "5m", "bars": [], "asof": now_iso(), "status": "unavailable"}
     try:
-        bars5 = binance_klines("BTCUSDT", "5m", 400)
-        btc_intraday = {"symbol": "BTCUSD", "interval": "5m", "bars": bars5, "asof": now_iso(), "status": "ok", "source": "binance"}
-        log_feed("MARKET MOVE", "binance klines 5m", "BTCUSDT", bars5[-1]["c"] if bars5 else None, bars5[-1]["t"] if bars5 else None, True)
+        bars5, src = fetch_btc_5m(400)
+        btc_intraday = {"symbol": "BTCUSD", "interval": "5m", "bars": bars5, "asof": now_iso(), "status": "ok", "source": src}
+        log_feed("MARKET MOVE", f"{src} klines 5m", "BTCUSDT", bars5[-1]["c"], bars5[-1]["t"], True)
     except Exception as e:
-        # try yahoo bitcoin
         try:
             h = history_from_chart("BTC-USD", "5d", "5m")
             if h and h["bars"]:
@@ -1232,6 +1295,10 @@ def main() -> int:
                 raise RuntimeError("empty")
         except Exception as e2:
             log_feed("MARKET MOVE", "5m", "BTCUSD", None, None, False, f"{e} | {e2}"[:200])
+            if existing_intra and len(existing_intra.get("bars") or []) >= 50:
+                btc_intraday = existing_intra
+                btc_intraday["kept_existing"] = True
+                log_feed("MARKET MOVE", "cached 5m", "BTCUSD", existing_intra["bars"][-1]["c"], existing_intra["bars"][-1]["t"], True)
     write_json(DATA / "btc_intraday.json", btc_intraday)
 
     print("Fetching daily history for GP and backtest...", flush=True)
