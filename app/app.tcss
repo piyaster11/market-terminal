@@ -50,7 +50,7 @@ Screen {
 #macro   { row: 2; column: 1; }
 #chart   { row: 2; column: 2; }
 #stories { row: 2; column: 3; }
-#news    { row: 3; column: 1 / 4; height: 12; }
+#news    { row: 3; column: 1; column-span: 3; height: 12; }
 
 .ptitle {
     color: #e6e6e6;
