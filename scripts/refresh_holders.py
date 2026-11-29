@@ -220,6 +220,13 @@ class EdgarClient:
                 return body
             except HTTPError as e:
                 if e.code == 403:
+                    try:
+                        import playwright  # noqa: F401
+                    except ImportError as ie:
+                        raise RuntimeError(
+                            "EDGAR returned 403 and Playwright is not installed; "
+                            "keeping any existing holders cache"
+                        ) from ie
                     print("  urllib 403; switching to Chrome fallback for EDGAR", flush=True)
                     self._init_pw()
                     self.mode = "playwright"
@@ -1328,7 +1335,26 @@ def main() -> int:
                 errors += 1
                 print(f"  {t} FAILED: {e}", flush=True)
                 payload = empty_payload(t, f"EDGAR fetch failed: {e}", meta)
-            (OUT_DIR / f"{t}.json").write_text(
+            dest = OUT_DIR / f"{t}.json"
+            if not payload.get("available") and dest.exists():
+                try:
+                    prev = json.loads(dest.read_text())
+                except Exception:
+                    prev = None
+                if prev and prev.get("available"):
+                    print(f"  {t}: keep previous good cache (new fetch failed)", flush=True)
+                    index["tickers"].append({
+                        "ticker": t,
+                        "available": True,
+                        "name": prev.get("name"),
+                        "cik": prev.get("cik"),
+                        "holders": len(prev.get("holders") or []),
+                        "transactions": len(prev.get("insider_transactions") or []),
+                        "shares_outstanding": prev.get("shares_outstanding"),
+                        "kept_cache": True,
+                    })
+                    continue
+            dest.write_text(
                 json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
             )
             index["tickers"].append({
@@ -1350,7 +1376,8 @@ def main() -> int:
         index["requests_fail"] = client.n_fail
         (OUT_DIR / "index.json").write_text(json.dumps(index, indent=2) + "\n")
         print(f"Done. ok={client.n_ok} fail={client.n_fail} errors={errors}", flush=True)
-        return 0 if errors < len(tickers) else 1
+        kept = any(t.get("kept_cache") or t.get("available") for t in index["tickers"])
+        return 0 if kept or errors < len(tickers) else 1
     finally:
         client.close()
 

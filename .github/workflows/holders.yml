@@ -29,6 +29,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Playwright (EDGAR fallback)
+        run: |
+          pip install --quiet playwright
+          python -m playwright install chromium
+
       - name: Fetch EDGAR holders
         env:
           # Official SEC User-Agent (name + contact). Stay under 10 req/s in the script.
