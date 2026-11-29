@@ -7,8 +7,8 @@
   "shares_outstanding": 12294000000,
   "shares_outstanding_date": "2026-09-30",
   "shares_outstanding_source": "SEC EDGAR companyfacts us-gaap:CommonStockSharesOutstanding",
-  "asof": "2026-11-29T16:43:20Z",
-  "asof_bangkok": "2026-11-29T23:43:20+07:00",
+  "asof": "2026-11-29T17:03:13Z",
+  "asof_bangkok": "2026-11-30T00:03:13+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -20,7 +20,8 @@
       "file_dt": "2026-04-29",
       "source": "SCHEDULE 13G",
       "type": "institutional",
-      "role": "5%+ institutional (SC 13G)"
+      "role": "5%+ institutional (SC 13G)",
+      "reported_pct": 7.48
     },
     {
       "name": "Sergey Brin",
@@ -30,7 +31,8 @@
       "file_dt": "2026-02-17",
       "source": "SCHEDULE 13G/A",
       "type": "beneficial_13g",
-      "role": "5%+ beneficial owner"
+      "role": "5%+ beneficial owner",
+      "reported_pct": 5.81
     },
     {
       "name": "The Schmidt Family Living Trust",
@@ -40,7 +42,8 @@
       "file_dt": "2025-08-14",
       "source": "SCHEDULE 13G/A",
       "type": "institutional",
-      "role": "5%+ institutional (SC 13G)"
+      "role": "5%+ institutional (SC 13G)",
+      "reported_pct": 0.83
     },
     {
       "name": "DOERR L JOHN",

@@ -7,8 +7,8 @@
   "shares_outstanding": 362441000,
   "shares_outstanding_date": "2026-09-30",
   "shares_outstanding_source": "SEC EDGAR companyfacts us-gaap:WeightedAverageNumberOfSharesOutstandingBasic (period average)",
-  "asof": "2026-11-29T16:52:02Z",
-  "asof_bangkok": "2026-11-29T23:52:02+07:00",
+  "asof": "2026-11-29T17:05:03Z",
+  "asof_bangkok": "2026-11-30T00:05:03+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -31,8 +31,7 @@
       "file_dt": "2026-04-30",
       "source": "SCHEDULE 13G",
       "type": "institutional",
-      "role": "5%+ institutional (SC 13G)",
-      "reported_pct": 5.34
+      "role": "5%+ institutional (SC 13G)"
     },
     {
       "name": "BlackRock, Inc.",
@@ -53,8 +52,7 @@
       "file_dt": "2026-05-11",
       "source": "SCHEDULE 13G/A",
       "type": "institutional",
-      "role": "5%+ institutional (SC 13G)",
-      "reported_pct": 4.0
+      "role": "5%+ institutional (SC 13G)"
     },
     {
       "name": "Capital Ventures International",
@@ -77,6 +75,16 @@
       "type": "institutional",
       "role": "5%+ institutional (SC 13G)",
       "reported_pct": 5.1
+    },
+    {
+      "name": "Item",
+      "position": 8373599.0,
+      "pct": 2.31033437166325,
+      "latest_chg": 7607807.0,
+      "file_dt": "2024-11-14",
+      "source": "SC 13G/A",
+      "type": "beneficial_13g",
+      "role": "5%+ beneficial owner"
     },
     {
       "name": "Briger Peter L JR",
@@ -3020,9 +3028,9 @@
     "institutional_13g_count": 6,
     "institutional_13g_shares": 100180457.4,
     "institutional_13g_pct": 27.640486975811235,
-    "other_13d_count": 0,
-    "other_13d_shares": null,
-    "other_13d_pct": null,
+    "other_13d_count": 1,
+    "other_13d_shares": 8373599.0,
+    "other_13d_pct": 2.31033437166325,
     "note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included."
   }
 }

@@ -1,5 +1,6 @@
 {
-  "asof": "2026-11-29T16:52:51Z",
+  "asof": "2026-11-29T16:59:12Z",
+  "asof_bangkok": "2026-11-29T23:59:12+07:00",
   "tickers": [
     {
       "ticker": "NVDA",
@@ -87,7 +88,7 @@
       "available": true,
       "name": "Broadcom Inc.",
       "cik": "0001730168",
-      "holders": 15,
+      "holders": 14,
       "transactions": 200,
       "shares_outstanding": 4773629865
     },
@@ -96,7 +97,7 @@
       "available": true,
       "name": "Strategy Inc",
       "cik": "0001050446",
-      "holders": 18,
+      "holders": 19,
       "transactions": 200,
       "shares_outstanding": 362441000
     },
@@ -110,5 +111,6 @@
       "shares_outstanding": 264756000
     }
   ],
-  "asof_bangkok": "2026-11-29T23:52:51+07:00"
+  "requests_ok": 2437,
+  "requests_fail": 0
 }
