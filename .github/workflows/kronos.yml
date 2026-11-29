@@ -1,0 +1,56 @@
+name: Kronos BTC forecast
+
+on:
+  schedule:
+    - cron: "12 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install torch (CPU) and deps
+        run: |
+          pip install --quiet --index-url https://download.pytorch.org/whl/cpu torch
+          pip install --quiet pandas numpy huggingface_hub safetensors einops requests
+
+      - name: Clone Kronos
+        run: |
+          if [ ! -d Kronos/model ]; then
+            git clone --depth 1 https://github.com/shiyu-coder/Kronos.git Kronos
+          fi
+          if [ -f Kronos/requirements.txt ]; then
+            pip install --quiet -r Kronos/requirements.txt || true
+          fi
+
+      - name: Refresh 5-minute bars first
+        run: |
+          pip install --quiet yfinance ccxt feedparser pandas requests
+          python scripts/refresh_data.py
+
+      - name: Run Kronos
+        env:
+          HF_HUB_DISABLE_PROGRESS_BARS: "1"
+        run: python scripts/run_kronos.py
+
+      - name: Commit if forecast changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --staged --quiet; then
+            echo "No forecast changes"
+          else
+            git commit -m "Refresh Kronos BTC forecast"
+            git push
+          fi

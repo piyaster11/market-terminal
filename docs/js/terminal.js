@@ -1,0 +1,953 @@
+/* Market Terminal — real data only. No mock figures. */
+(() => {
+  const FLAGS = {
+    US: "🇺🇸", DE: "🇩🇪", GB: "🇬🇧", JP: "🇯🇵", HK: "🇭🇰", KR: "🇰🇷", CR: "◆",
+  };
+  const EQUITY = new Set(["NVDA","TSLA","PLTR","AMD","AAPL","MSFT","META","GOOGL","AMZN","AVGO","MSTR","COIN","SPX","CCMP","NDX","INDU","RTY","VIX","DAX","UKX","N225","HSI","KOSPI","SX5E","SPTSX","IBOV","SHCOMP","NIFTY","AS51"]);
+  const CRYPTO_SET = new Set(["BTCUSD","ETHUSD","SOLUSD","XRPUSD"]);
+  const COMMODITY = new Set(["GC1","CL1","SI1"]);
+  const MACRO_SET = new Set(["USGG10YR","DXY","EURUSD","USDJPY","GC1","CL1","SI1"]);
+
+  const CRYPTO_LIVE = [
+    { id: "BTCUSD", binance: "BTCUSDT", coinbase: "BTC-USD", kraken: "XBTUSD", okx: "BTC-USDT" },
+    { id: "ETHUSD", binance: "ETHUSDT", coinbase: "ETH-USD", kraken: "ETHUSD", okx: "ETH-USDT" },
+    { id: "SOLUSD", binance: "SOLUSDT", coinbase: "SOL-USD", kraken: "SOLUSD", okx: "SOL-USDT" },
+    { id: "XRPUSD", binance: "XRPUSDT", coinbase: "XRP-USD", kraken: "XRPUSD", okx: "XRP-USDT" },
+  ];
+
+  const ALIASES = {
+    SPX: "SPX", SPY: "SPX", "^GSPC": "SPX", GSPC: "SPX",
+    CCMP: "CCMP", "^IXIC": "CCMP", IXIC: "CCMP", COMP: "CCMP",
+    NDX: "NDX", "^NDX": "NDX", QQQ: "NDX",
+    INDU: "INDU", "^DJI": "INDU", DJI: "INDU", DOW: "INDU",
+    RTY: "RTY", "^RUT": "RTY", RUT: "RUT", IWM: "RTY",
+    VIX: "VIX", "^VIX": "VIX",
+    DAX: "DAX", "^GDAXI": "DAX", GDAXI: "DAX",
+    UKX: "UKX", "^FTSE": "UKX", FTSE: "UKX",
+    N225: "N225", NKY: "N225", "^N225": "N225",
+    HSI: "HSI", "^HSI": "HSI",
+    KOSPI: "KOSPI", "^KS11": "KOSPI", KS11: "KOSPI",
+    BTC: "BTCUSD", BTCUSD: "BTCUSD", BTCUSDT: "BTCUSD", BITCOIN: "BTCUSD",
+    ETH: "ETHUSD", ETHUSD: "ETHUSD", ETHUSDT: "ETHUSD",
+    SOL: "SOLUSD", SOLUSD: "SOLUSD", SOLUSDT: "SOLUSD",
+    XRP: "XRPUSD", XRPUSD: "XRPUSD", XRPUSDT: "XRPUSD",
+    GOLD: "GC1", GC: "GC1", GC1: "GC1", "GC=F": "GC1",
+    OIL: "CL1", CL: "CL1", CL1: "CL1", WTI: "CL1", "CL=F": "CL1",
+    SILVER: "SI1", SI: "SI1", SI1: "SI1", "SI=F": "SI1",
+    DXY: "DXY", "DX-Y.NYB": "DXY",
+    EURUSD: "EURUSD", EUR: "EURUSD",
+    USDJPY: "USDJPY", JPY: "USDJPY",
+    TNX: "USGG10YR", USGG10YR: "USGG10YR", "10Y": "USGG10YR", DGS10: "USGG10YR",
+  };
+
+  const state = {
+    quotes: null,
+    macro: null,
+    news: null,
+    intra: null,
+    forecast: null,
+    backtest: null,
+    world: null,
+    historyIndex: null,
+    historyCache: {},
+    mapMode: "equity",
+    chartMode: "fan", // fan | gp | btst
+    chartRange: "1D",
+    gpId: null,
+    newsFilter: "all",
+    cryptoVenue: null,
+    tip: null,
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+
+  function fmtNum(v, d) {
+    if (v == null || Number.isNaN(v)) return "—";
+    const n = Number(v);
+    const abs = Math.abs(n);
+    const digits = d != null ? d : (abs >= 1000 ? 2 : abs >= 100 ? 2 : abs >= 1 ? 2 : 4);
+    return n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+  function fmtChg(v, d) {
+    if (v == null || Number.isNaN(v)) return "—";
+    const sign = v > 0 ? "+" : v < 0 ? "" : "+";
+    return sign + fmtNum(v, d);
+  }
+  function fmtPct(v) {
+    if (v == null || Number.isNaN(v)) return "—";
+    const sign = v > 0 ? "+" : v < 0 ? "" : "+";
+    return sign + Number(v).toFixed(2) + "%";
+  }
+  function clsChg(v) {
+    if (v == null || Number.isNaN(v) || v === 0) return "";
+    return v > 0 ? "up" : "dn";
+  }
+  function parseIso(s) {
+    if (!s) return null;
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+  function fmtTime(iso, now) {
+    const d = parseIso(iso);
+    if (!d) return "—";
+    const nowD = now || new Date();
+    const same = d.getUTCFullYear() === nowD.getUTCFullYear() &&
+      d.getUTCMonth() === nowD.getUTCMonth() &&
+      d.getUTCDate() === nowD.getUTCDate();
+    if (same) {
+      return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+    }
+    const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()];
+    return d.getUTCDate() + " " + mon;
+  }
+  function clockGmt(d) {
+    const pad = (n) => String(n).padStart(2, "0");
+    const mon = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][d.getUTCMonth()];
+    return `${pad(d.getUTCDate())} ${mon} ${d.getUTCFullYear()}  ·  ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  }
+
+  async function loadJSON(path) {
+    const r = await fetch(path, { cache: "no-store" });
+    if (!r.ok) throw new Error(path + " " + r.status);
+    return r.json();
+  }
+
+  function tickerCell(id, flag) {
+    const fl = FLAGS[flag] ? `<span class="flag">${FLAGS[flag]}</span>` : "";
+    return `<td class="ticker">${fl}${id}</td>`;
+  }
+
+  function renderTable(el, rows, opts = {}) {
+    if (!el) return;
+    if (!rows || !rows.length) {
+      el.innerHTML = `<div class="empty">No data yet.</div>`;
+      return;
+    }
+    const body = rows.map((r) => {
+      if (r.status !== "ok" || r.last == null) {
+        return `<tr>
+          ${tickerCell(r.id, r.flag)}
+          <td class="name">${r.name || ""}</td>
+          <td class="num na">unavailable</td>
+          <td class="num na">—</td>
+          <td class="num na">—</td>
+          <td class="time na">—</td>
+        </tr>`;
+      }
+      const d = r.decimals;
+      return `<tr>
+        ${tickerCell(r.id, r.flag)}
+        <td class="name">${r.name || ""}</td>
+        <td class="num">${fmtNum(r.last, d)}</td>
+        <td class="num ${clsChg(r.chg)}">${fmtChg(r.chg, d)}</td>
+        <td class="num ${clsChg(r.chg_pct)}">${fmtPct(r.chg_pct)}</td>
+        <td class="time">${fmtTime(r.time)}</td>
+      </tr>`;
+    }).join("");
+    el.innerHTML = `<table class="qt">
+      <colgroup>
+        <col style="width:18%">
+        <col style="width:28%">
+        <col style="width:16%">
+        <col style="width:14%">
+        <col style="width:12%">
+        <col style="width:12%">
+      </colgroup>
+      <thead><tr>
+        <th>Ticker</th><th>Name</th>
+        <th class="num">Last</th><th class="num">Net Chg</th>
+        <th class="num">% Chg</th><th class="num">Time</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table>`;
+  }
+
+  function colorForPct(pct) {
+    if (pct == null || Number.isNaN(pct)) return "#111111";
+    // scale around ±2%
+    const t = Math.max(-2, Math.min(2, pct)) / 2; // -1..1
+    if (t >= 0) {
+      const a = 0.15 + 0.85 * t;
+      return `rgba(143,214,140,${a})`;
+    }
+    const a = 0.15 + 0.85 * (-t);
+    return `rgba(221,90,85,${a})`;
+  }
+
+  function legendHTML() {
+    const stops = [
+      ["#8fd68c", "+2.0%"],
+      ["#5a9a58", "+1.0%"],
+      ["#333333", "+0.0%"],
+      ["#8a3a38", "−1.0%"],
+      ["#dd5a55", "−2.0%"],
+    ];
+    return stops.map(([c, l]) => `<div><span class="sw" style="background:${c}"></span>${l}</div>`).join("");
+  }
+
+  function mapDataset() {
+    if (state.mapMode === "fx") return state.quotes && state.quotes.map_fx;
+    if (state.mapMode === "commodity") return null;
+    return state.quotes && state.quotes.map_equity;
+  }
+
+  function drawMap() {
+    const svgEl = $("#world-map");
+    const msg = $("#map-msg");
+    const foot = $("#map-foot");
+    $("#map-legend").innerHTML = legendHTML();
+    if (!window.d3 || !state.world) {
+      msg.hidden = false;
+      msg.textContent = "World map could not be loaded.";
+      return;
+    }
+    if (state.mapMode === "commodity") {
+      d3.select(svgEl).selectAll("*").remove();
+      msg.hidden = false;
+      const rows = (state.macro && state.macro.rows || []).filter((r) => COMMODITY.has(r.id));
+      if (!rows.length) {
+        msg.textContent = "Commodity Move has no per-country series. See Gold, WTI and Silver in MACRO. Nothing on this map is estimated.";
+      } else {
+        msg.innerHTML = "Commodity Move is not a country choropleth — those three prices are global. Latest:<br>" +
+          rows.map((r) => r.status === "ok"
+            ? `${r.id} ${fmtNum(r.last, r.decimals)}  <span class="${clsChg(r.chg_pct)}">${fmtPct(r.chg_pct)}</span>`
+            : `${r.id} unavailable`).join("<br>");
+      }
+      foot.textContent = "Global commodities (see MACRO)";
+      return;
+    }
+    msg.hidden = true;
+    const data = mapDataset() || {};
+    const w = svgEl.clientWidth || 400;
+    const h = svgEl.clientHeight || 200;
+    const svg = d3.select(svgEl);
+    svg.attr("viewBox", `0 0 ${w} ${h}`);
+    svg.selectAll("*").remove();
+    const proj = d3.geoEqualEarth().fitExtent([[4, 4], [w - 4, h - 8]], state.world);
+    const path = d3.geoPath(proj);
+    svg.append("rect").attr("width", w).attr("height", h).attr("fill", "#000");
+    const g = svg.append("g");
+    g.selectAll("path")
+      .data(state.world.features)
+      .join("path")
+      .attr("d", path)
+      .attr("fill", (d) => {
+        const iso = d.properties && d.properties.ADM0_A3;
+        const rec = data[iso];
+        return rec && rec.chg_pct != null ? colorForPct(rec.chg_pct) : "#0d0d0d";
+      })
+      .attr("stroke", "#000")
+      .attr("stroke-width", 0.4)
+      .on("mousemove", (ev, d) => showTip(ev, d, data))
+      .on("mouseleave", hideTip);
+    foot.textContent = state.mapMode === "fx"
+      ? "Local currency vs USD (where a public pair is available)"
+      : "Country coloured by its equity index % change (previous or current session)";
+  }
+
+  function showTip(ev, d, data) {
+    hideTip();
+    const iso = d.properties && d.properties.ADM0_A3;
+    const name = (d.properties && d.properties.NAME) || iso;
+    const rec = data[iso];
+    const tip = document.createElement("div");
+    tip.className = "country-tip";
+    tip.textContent = rec && rec.chg_pct != null
+      ? `${name}  ${rec.id}  ${fmtPct(rec.chg_pct)}`
+      : `${name}  no index in this feed`;
+    document.body.appendChild(tip);
+    tip.style.left = ev.pageX + 10 + "px";
+    tip.style.top = ev.pageY + 10 + "px";
+    state.tip = tip;
+  }
+  function hideTip() {
+    if (state.tip) { state.tip.remove(); state.tip = null; }
+  }
+
+  function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function resizeCanvas(canvas) {
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(r.width * dpr));
+    const h = Math.max(1, Math.floor(r.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    return { w, h, dpr, cssW: r.width, cssH: r.height };
+  }
+
+  function drawAxes(ctx, plot, xs, ys, dpr, labels) {
+    const amber = cssVar("--amber") || "#e2b07a";
+    const dim = "#555";
+    ctx.save();
+    ctx.strokeStyle = "#1a1a1a";
+    ctx.lineWidth = 1;
+    // horizontal grid
+    ctx.font = `${10 * dpr}px IBM Plex Mono, monospace`;
+    ctx.fillStyle = dim;
+    ctx.textAlign = "left";
+    const [x0, x1, y0, y1] = plot;
+    const ymin = ys[0], ymax = ys[1];
+    for (let i = 0; i < 5; i++) {
+      const t = i / 4;
+      const y = y0 + (y1 - y0) * (1 - t);
+      const v = ymin + (ymax - ymin) * t;
+      ctx.beginPath();
+      ctx.moveTo(x0, y);
+      ctx.lineTo(x1, y);
+      ctx.stroke();
+      ctx.fillText(fmtNum(v, ymax >= 1000 ? 0 : 2), 2 * dpr, y - 2 * dpr);
+    }
+    ctx.textAlign = "center";
+    ctx.fillStyle = dim;
+    labels.forEach((lb) => {
+      const x = x0 + (x1 - x0) * lb.t;
+      ctx.fillText(lb.text, x, y1 + 12 * dpr);
+    });
+    ctx.restore();
+  }
+
+  function drawLine(ctx, pts, color, width) {
+    if (pts.length < 2) return;
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+  }
+
+  function fanColors(n) {
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const h = (i * 37) % 360;
+      out.push(`hsla(${h}, 85%, 60%, 0.35)`);
+    }
+    return out;
+  }
+
+  function setChartEmpty(text) {
+    const el = $("#chart-empty");
+    if (!text) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = text;
+  }
+
+  function drawFanChart() {
+    const canvas = $("#plot");
+    const { w, h, dpr } = resizeCanvas(canvas);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    const bars = (state.intra && state.intra.bars) || [];
+    if (!bars.length) {
+      setChartEmpty("BTC 5-minute bars are unavailable.");
+      return;
+    }
+    setChartEmpty("");
+    // Today's session (UTC) on the left; if thin, last 8 hours
+    const lastT = parseIso(bars[bars.length - 1].t);
+    const startToday = new Date(Date.UTC(lastT.getUTCFullYear(), lastT.getUTCMonth(), lastT.getUTCDate()));
+    let hist = bars.filter((b) => parseIso(b.t) >= startToday);
+    if (hist.length < 20) hist = bars.slice(-Math.min(bars.length, 96)); // ~8h
+
+    const fc = state.forecast && state.forecast.available ? state.forecast : null;
+    const paths = fc && Array.isArray(fc.paths) && fc.paths.length ? fc.paths : null;
+    const fTimes = fc && fc.times ? fc.times.map(parseIso) : null;
+    const nPred = paths ? paths[0].length : 0;
+
+    const t0 = parseIso(hist[0].t).getTime();
+    const tHistEnd = parseIso(hist[hist.length - 1].t).getTime();
+    const step = 5 * 60 * 1000;
+    const tEnd = paths && fTimes && fTimes[fTimes.length - 1]
+      ? fTimes[fTimes.length - 1].getTime()
+      : tHistEnd + (paths ? nPred * step : 0);
+
+    // Split x: history left ~62%, forecast right ~38% if present
+    const padL = 48 * dpr, padR = 8 * dpr, padT = 10 * dpr, padB = 22 * dpr;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const split = paths ? 0.62 : 1;
+    const xSplit = x0 + (x1 - x0) * split;
+
+    function xOf(tms, isFc) {
+      if (!paths) {
+        return x0 + (x1 - x0) * ((tms - t0) / Math.max(tHistEnd - t0, 1));
+      }
+      if (tms <= tHistEnd) return x0 + (xSplit - x0) * ((tms - t0) / Math.max(tHistEnd - t0, 1));
+      return xSplit + (x1 - xSplit) * ((tms - tHistEnd) / Math.max(tEnd - tHistEnd, 1));
+    }
+
+    let ymin = Infinity, ymax = -Infinity;
+    hist.forEach((b) => { ymin = Math.min(ymin, b.c); ymax = Math.max(ymax, b.c); });
+    if (paths) {
+      paths.forEach((p) => p.forEach((v) => { if (v != null) { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); } }));
+    }
+    const pad = (ymax - ymin) * 0.08 || ymin * 0.01;
+    ymin -= pad; ymax += pad;
+    function yOf(v) { return y0 + (y1 - y0) * (1 - (v - ymin) / (ymax - ymin)); }
+
+    const labels = [];
+    const span = tHistEnd - t0;
+    const hours = [8, 10, 12, 14, 16, 18, 20, 0, 2, 4, 6];
+    hours.forEach((hr) => {
+      const d = new Date(t0);
+      d.setUTCHours(hr, 0, 0, 0);
+      if (d.getTime() >= t0 && d.getTime() <= tHistEnd) {
+        labels.push({ t: (xOf(d.getTime()) - x0) / (x1 - x0), text: String(hr).padStart(2, "0") + ":00" });
+      }
+    });
+    if (paths) labels.push({ t: (xSplit - x0) / (x1 - x0) + 0.02, text: "NEXT" });
+
+    drawAxes(ctx, [x0, x1, y0, y1], [t0, tEnd], [ymin, ymax], dpr, labels);
+
+    const histPts = hist.map((b) => [xOf(parseIso(b.t).getTime()), yOf(b.c)]);
+    drawLine(ctx, histPts, "#e6e6e6", 1.4 * dpr);
+
+    if (paths) {
+      const colors = fanColors(paths.length);
+      const lastX = xOf(tHistEnd);
+      const lastY = yOf(hist[hist.length - 1].c);
+      paths.forEach((p, i) => {
+        const pts = [[lastX, lastY]];
+        p.forEach((v, j) => {
+          const tms = fTimes && fTimes[j] ? fTimes[j].getTime() : tHistEnd + (j + 1) * step;
+          pts.push([xOf(tms), yOf(v)]);
+        });
+        drawLine(ctx, pts, colors[i], 0.9 * dpr);
+      });
+    }
+
+    const q = findRow("BTCUSD");
+    const quote = $("#chart-quote");
+    if (q && q.last != null) {
+      quote.innerHTML = `<div class="sym">BTCUSD</div>
+        <div>Last  ${fmtNum(q.last, 0)}</div>
+        <div class="${clsChg(q.chg)}">Chg  ${fmtChg(q.chg, 0)}  (${fmtPct(q.chg_pct)})</div>
+        <div class="k-tag">${paths ? `KRONOS · ${paths.length} PATHS` : "KRONOS FAN UNAVAILABLE"}</div>`;
+    } else {
+      quote.innerHTML = "";
+    }
+
+    if (!paths) {
+      // Don't cover the chart; put the reason in the quote tag only.
+      // If forecast object explains why, show a small caption at the bottom.
+      const reason = (state.forecast && (state.forecast.reason || state.forecast.error)) ||
+        "No Kronos forecast is cached. The fan is omitted rather than estimated.";
+      ctx.save();
+      ctx.fillStyle = "#8a8a8a";
+      ctx.font = `${9 * dpr}px IBM Plex Mono, monospace`;
+      ctx.textAlign = "right";
+      ctx.fillText(reason.slice(0, 140), x1, y0 + 12 * dpr);
+      ctx.restore();
+    }
+  }
+
+  function drawCandleChart(hist, titleId) {
+    const canvas = $("#plot");
+    const { w, h, dpr } = resizeCanvas(canvas);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    const bars = hist.bars || [];
+    if (bars.length < 5) {
+      setChartEmpty("Not enough daily bars to draw this chart.");
+      return;
+    }
+    setChartEmpty("");
+    // 50 / 200 SMA
+    const closes = bars.map((b) => b.c);
+    function sma(n) {
+      const out = new Array(bars.length).fill(null);
+      let s = 0;
+      for (let i = 0; i < bars.length; i++) {
+        s += closes[i];
+        if (i >= n) s -= closes[i - n];
+        if (i >= n - 1) out[i] = s / n;
+      }
+      return out;
+    }
+    const ma50 = sma(50);
+    const ma200 = sma(200);
+    let ymin = Infinity, ymax = -Infinity;
+    bars.forEach((b, i) => {
+      ymin = Math.min(ymin, b.l, ma50[i] ?? Infinity, ma200[i] ?? Infinity);
+      ymax = Math.max(ymax, b.h, ma50[i] ?? -Infinity, ma200[i] ?? -Infinity);
+    });
+    const padL = 48 * dpr, padR = 8 * dpr, padT = 10 * dpr, padB = 22 * dpr;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const pad = (ymax - ymin) * 0.06 || 1;
+    ymin -= pad; ymax += pad;
+    const yOf = (v) => y0 + (y1 - y0) * (1 - (v - ymin) / (ymax - ymin));
+    const n = bars.length;
+    const bw = (x1 - x0) / n;
+    const labels = [];
+    bars.forEach((b, i) => {
+      const d = parseIso(b.t);
+      if (!d) return;
+      if (d.getUTCMonth() === 0 && d.getUTCDate() <= 3) {
+        labels.push({ t: (i + 0.5) / n, text: String(d.getUTCFullYear()) });
+      }
+    });
+    drawAxes(ctx, [x0, x1, y0, y1], [0, 1], [ymin, ymax], dpr, labels);
+
+    const up = cssVar("--green") || "#8fd68c";
+    const dn = cssVar("--red") || "#dd5a55";
+    bars.forEach((b, i) => {
+      const x = x0 + bw * (i + 0.5);
+      const color = b.c >= b.o ? up : dn;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1, dpr * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(x, yOf(b.h));
+      ctx.lineTo(x, yOf(b.l));
+      ctx.stroke();
+      const bodyW = Math.max(1.2 * dpr, bw * 0.6);
+      const yC = yOf(Math.max(b.o, b.c));
+      const yO = yOf(Math.min(b.o, b.c));
+      ctx.fillStyle = color;
+      ctx.fillRect(x - bodyW / 2, yC, bodyW, Math.max(1, yO - yC));
+    });
+    const pts50 = ma50.map((v, i) => v == null ? null : [x0 + bw * (i + 0.5), yOf(v)]).filter(Boolean);
+    const pts200 = ma200.map((v, i) => v == null ? null : [x0 + bw * (i + 0.5), yOf(v)]).filter(Boolean);
+    drawLine(ctx, pts50, "#e2b07a", 1.2 * dpr);
+    drawLine(ctx, pts200, "#6ea0ff", 1.2 * dpr);
+
+    const last = bars[bars.length - 1];
+    const prev = bars[bars.length - 2];
+    const chg = prev ? last.c - prev.c : null;
+    const pct = prev ? chg / prev.c * 100 : null;
+    $("#chart-quote").innerHTML = `<div class="sym">${titleId}  GP</div>
+      <div>Last  ${fmtNum(last.c, 2)}</div>
+      <div class="${clsChg(chg)}">${fmtChg(chg, 2)}  (${fmtPct(pct)})</div>
+      <div class="k-tag">50-day  <span style="color:#e2b07a">amber</span>  ·  200-day  <span style="color:#6ea0ff">blue</span></div>`;
+  }
+
+  function drawBacktest() {
+    const canvas = $("#plot");
+    const { w, h, dpr } = resizeCanvas(canvas);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    const bt = state.backtest;
+    if (!bt || !bt.strategy || !bt.equity || !bt.equity.length) {
+      setChartEmpty((bt && (bt.reason || bt.error)) || "Backtest is unavailable — not enough real BTC daily bars.");
+      $("#chart-quote").innerHTML = "";
+      return;
+    }
+    setChartEmpty("");
+    const eq = bt.equity;
+    const s0 = eq[0].strategy, b0 = eq[0].buy_hold;
+    const s = eq.map((e) => e.strategy / s0);
+    const b = eq.map((e) => e.buy_hold / b0);
+    let ymin = Math.min(...s, ...b), ymax = Math.max(...s, ...b);
+    const padL = 48 * dpr, padR = 8 * dpr, padT = 10 * dpr, padB = 22 * dpr;
+    const x0 = padL, x1 = w - padR, y0 = padT, y1 = h - padB;
+    const pad = (ymax - ymin) * 0.08;
+    ymin -= pad; ymax += pad;
+    const yOf = (v) => y0 + (y1 - y0) * (1 - (v - ymin) / (ymax - ymin));
+    const xOf = (i) => x0 + (x1 - x0) * (i / (eq.length - 1));
+    const labels = [];
+    eq.forEach((e, i) => {
+      const d = parseIso(e.t);
+      if (d && d.getUTCMonth() === 0 && d.getUTCDate() <= 8) {
+        labels.push({ t: i / (eq.length - 1), text: String(d.getUTCFullYear()) });
+      }
+    });
+    drawAxes(ctx, [x0, x1, y0, y1], [0, 1], [ymin, ymax], dpr, labels);
+    drawLine(ctx, s.map((v, i) => [xOf(i), yOf(v)]), "#e2b07a", 1.4 * dpr);
+    drawLine(ctx, b.map((v, i) => [xOf(i), yOf(v)]), "#8a8a8a", 1.2 * dpr);
+    const st = bt.strategy, bh = bt.buy_hold;
+    $("#chart-quote").innerHTML = `<div class="sym">BTCUSD  BTST</div>
+      <div>50/200  <span class="${clsChg(st.total_return)}">${fmtPct(st.total_return * 100)}</span>
+         sharpe ${st.sharpe != null ? st.sharpe.toFixed(2) : "—"}
+         dd ${fmtPct(st.max_drawdown * 100)}</div>
+      <div>Buy&amp;hold  <span class="${clsChg(bh.total_return)}">${fmtPct(bh.total_return * 100)}</span>
+         sharpe ${bh.sharpe != null ? bh.sharpe.toFixed(2) : "—"}
+         dd ${fmtPct(bh.max_drawdown * 100)}</div>
+      <div class="k-tag">0.1% fees · fill next bar · holdout last 30% · amber=rule, grey=B&amp;H</div>`;
+  }
+
+  function redrawChart() {
+    if (state.chartMode === "btst" || state.chartRange === "BTST") {
+      $("#chart-title").textContent = "MARKET MOVE";
+      $("#chart-sub").textContent = "| BTST  50/200 vs BUY & HOLD (BTC)";
+      drawBacktest();
+      return;
+    }
+    if (state.chartMode === "gp" && state.gpId) {
+      const h = state.historyCache[state.gpId];
+      $("#chart-title").textContent = state.gpId;
+      $("#chart-sub").textContent = "| GP  2Y DAILY  ·  50 / 200";
+      if (!h) {
+        setChartEmpty(`History for ${state.gpId} is not cached. Only pre-generated KEY STOCKS, major indices, BTC/ETH/SOL/XRP and a few macro symbols can open GP on this static site.`);
+        $("#chart-quote").innerHTML = "";
+        const canvas = $("#plot");
+        const { w, h: hh } = resizeCanvas(canvas);
+        canvas.getContext("2d").clearRect(0, 0, w, hh);
+        return;
+      }
+      drawCandleChart(h, state.gpId);
+      return;
+    }
+    $("#chart-title").textContent = "MARKET MOVE";
+    $("#chart-sub").textContent = "| INTRADAY (BTC)";
+    drawFanChart();
+  }
+
+  function findRow(id) {
+    const pools = [];
+    if (state.quotes) {
+      pools.push(state.quotes.indices || [], state.quotes.stocks || []);
+    }
+    if (state.macro) pools.push(state.macro.rows || []);
+    for (const p of pools) {
+      const r = p.find((x) => x.id === id);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  function renderNews() {
+    const items = (state.news && state.news.items) || [];
+    const filter = state.newsFilter;
+    const match = (it) => {
+      const rel = it.related || [];
+      if (filter === "all") return true;
+      if (filter === "equities") return rel.some((x) => EQUITY.has(x));
+      if (filter === "crypto") return rel.some((x) => CRYPTO_SET.has(x));
+      if (filter === "commodities") return rel.some((x) => COMMODITY.has(x));
+      if (filter === "macro") return rel.some((x) => MACRO_SET.has(x) || CRYPTO_SET.has(x) || COMMODITY.has(x));
+      return true;
+    };
+    const filtered = items.filter(match);
+    const top = filtered.slice(0, 10);
+    const ol = $("#top-stories");
+    if (!top.length) {
+      ol.innerHTML = `<li class="empty">No headlines in this feed right now.</li>`;
+    } else {
+      ol.innerHTML = top.map((it, i) => {
+        const href = it.url ? `href="${it.url}" target="_blank" rel="noopener"` : "";
+        const tag = href ? `<a ${href}>${escapeHtml(it.title)}</a>` : `<span class="t">${escapeHtml(it.title)}</span>`;
+        return `<li><span class="n">${i + 1}.</span>${tag}<span class="tm">${fmtTime(it.time)}</span></li>`;
+      }).join("");
+    }
+    const tbl = $("#news-table");
+    if (!filtered.length) {
+      tbl.innerHTML = `<div class="empty">No headlines matched this filter.</div>`;
+      return;
+    }
+    const rows = filtered.slice(0, 60).map((it) => {
+      const href = it.url ? `href="${it.url}" target="_blank" rel="noopener"` : "";
+      const hd = href ? `<a ${href}>${escapeHtml(it.title)}</a>` : escapeHtml(it.title);
+      let impact = "—";
+      if (it.impact && it.impact.chg_pct != null) {
+        impact = `<span class="${clsChg(it.impact.chg_pct)}">${it.impact.id} ${fmtPct(it.impact.chg_pct)}</span>`;
+      }
+      const rel = (it.related || []).slice(0, 4).join(" · ") || "—";
+      return `<tr>
+        <td class="tm">${fmtTime(it.time)}</td>
+        <td class="src">${escapeHtml(it.source || "")}</td>
+        <td class="hd">${hd}</td>
+        <td>${impact}</td>
+        <td class="rel">${escapeHtml(rel)}</td>
+      </tr>`;
+    }).join("");
+    tbl.innerHTML = `<table class="news">
+      <thead><tr>
+        <th style="width:7%">Time</th>
+        <th style="width:14%">Source</th>
+        <th>Headline</th>
+        <th style="width:14%">Market Impact</th>
+        <th style="width:16%">Related</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+    }[c]));
+  }
+
+  function applyMacro(rows) {
+    renderTable($("#tbl-macro"), rows);
+  }
+
+  function renderAll() {
+    if (state.quotes) {
+      renderTable($("#tbl-indices"), state.quotes.indices);
+      renderTable($("#tbl-stocks"), state.quotes.stocks);
+    }
+    if (state.macro) applyMacro(state.macro.rows);
+    renderNews();
+    drawMap();
+    redrawChart();
+    const asof = (state.quotes && state.quotes.asof) || (state.macro && state.macro.asof);
+    if (asof) $("#data-asof").textContent = "cached data " + asof;
+  }
+
+  async function loadAll() {
+    const jobs = {
+      quotes: loadJSON("data/quotes.json"),
+      macro: loadJSON("data/macro.json"),
+      news: loadJSON("data/news.json"),
+      intra: loadJSON("data/btc_intraday.json"),
+      forecast: loadJSON("data/forecast.json"),
+      backtest: loadJSON("data/backtest.json"),
+      world: loadJSON("data/world.geojson"),
+      historyIndex: loadJSON("data/history_index.json"),
+    };
+    const entries = Object.entries(jobs);
+    const results = await Promise.allSettled(entries.map(([, p]) => p));
+    results.forEach((r, i) => {
+      const key = entries[i][0];
+      if (r.status === "fulfilled") state[key] = r.value;
+      else {
+        console.warn("failed", key, r.reason);
+        if (key === "forecast") state.forecast = { available: false, reason: "forecast.json could not be loaded" };
+      }
+    });
+    renderAll();
+  }
+
+  function resolveTicker(raw) {
+    const t = raw.trim().toUpperCase().replace(/\s+/g, "");
+    if (!t) return null;
+    if (ALIASES[t]) return ALIASES[t];
+    if (/^[A-Z0-9.^]{1,10}$/.test(t)) return t;
+    return t;
+  }
+
+  async function openGP(id) {
+    state.chartMode = "gp";
+    state.gpId = id;
+    state.chartRange = "1Y";
+    document.querySelectorAll("#chart-tabs button").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.range === "1Y");
+    });
+    if (!state.historyCache[id]) {
+      try {
+        const h = await loadJSON("data/history/" + id + ".json");
+        state.historyCache[id] = h;
+      } catch (e) {
+        state.historyCache[id] = null;
+      }
+    }
+    redrawChart();
+  }
+
+  function returnToFan() {
+    state.chartMode = "fan";
+    state.gpId = null;
+    state.chartRange = "1D";
+    document.querySelectorAll("#chart-tabs button").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.range === "1D");
+    });
+    redrawChart();
+  }
+
+  function handleCommand(text) {
+    const parts = text.trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return;
+    const last = parts[parts.length - 1].toUpperCase();
+    if (last === "BTST" || (parts.length === 1 && last === "BTST")) {
+      state.chartMode = "btst";
+      state.chartRange = "BTST";
+      document.querySelectorAll("#chart-tabs button").forEach((b) => {
+        b.classList.toggle("is-on", b.dataset.range === "BTST");
+      });
+      redrawChart();
+      return;
+    }
+    if (last === "GP" || last === "<GO>" || last === "GO") {
+      const sym = resolveTicker(parts.slice(0, -1).join(" ") || parts[0]);
+      if (sym) openGP(sym);
+      return;
+    }
+    // bare ticker also opens GP
+    const sym = resolveTicker(parts.join(" "));
+    if (sym) openGP(sym);
+  }
+
+  // -------- live crypto --------
+  async function fetchLiveCrypto() {
+    const venues = [
+      async () => {
+        const symbols = CRYPTO_LIVE.map((c) => c.binance).join(",");
+        // 24hr can take a list? safer one-by-one in parallel
+        const rows = await Promise.all(CRYPTO_LIVE.map(async (c) => {
+          const r = await fetch("https://api.binance.com/api/v3/ticker/24hr?symbol=" + c.binance);
+          if (!r.ok) throw new Error("binance " + r.status);
+          const d = await r.json();
+          return { id: c.id, last: +d.lastPrice, chg: +d.priceChange, chg_pct: +d.priceChangePercent, time: new Date(+d.closeTime).toISOString(), source: "binance" };
+        }));
+        return { venue: "binance", rows };
+      },
+      async () => {
+        const rows = await Promise.all(CRYPTO_LIVE.map(async (c) => {
+          const r = await fetch("https://api.exchange.coinbase.com/products/" + c.coinbase + "/ticker");
+          if (!r.ok) throw new Error("coinbase " + r.status);
+          const d = await r.json();
+          const s = await fetch("https://api.exchange.coinbase.com/products/" + c.coinbase + "/stats").then((x) => x.ok ? x.json() : null);
+          const last = +d.price;
+          const prev = s && s.open ? +s.open : null;
+          const chg = prev != null ? last - prev : null;
+          return { id: c.id, last, chg, chg_pct: prev ? chg / prev * 100 : null, time: d.time || new Date().toISOString(), source: "coinbase" };
+        }));
+        return { venue: "coinbase", rows };
+      },
+      async () => {
+        const pair = "XBTUSD,ETHUSD,SOLUSD,XRPUSD";
+        const r = await fetch("https://api.kraken.com/0/public/Ticker?pair=" + pair);
+        if (!r.ok) throw new Error("kraken " + r.status);
+        const d = await r.json();
+        if (d.error && d.error.length) throw new Error("kraken " + d.error);
+        const map = { BTCUSD: ["XXBTZUSD", "XBTUSD"], ETHUSD: ["XETHZUSD", "ETHUSD"], SOLUSD: ["SOLUSD"], XRPUSD: ["XXRPZUSD", "XRPUSD"] };
+        const rows = CRYPTO_LIVE.map((c) => {
+          const rec = (map[c.id] || []).map((k) => d.result[k]).find(Boolean);
+          if (!rec) throw new Error("kraken missing " + c.id);
+          const last = +rec.c[0];
+          const prev = rec.o ? +rec.o : null;
+          const chg = prev != null ? last - prev : null;
+          return { id: c.id, last, chg, chg_pct: prev ? chg / prev * 100 : null, time: new Date().toISOString(), source: "kraken" };
+        });
+        return { venue: "kraken", rows };
+      },
+      async () => {
+        const rows = await Promise.all(CRYPTO_LIVE.map(async (c) => {
+          const r = await fetch("https://www.okx.com/api/v5/market/ticker?instId=" + c.okx);
+          if (!r.ok) throw new Error("okx " + r.status);
+          const d = await r.json();
+          const rec = (d.data || [])[0];
+          if (!rec) throw new Error("okx empty");
+          const last = +rec.last;
+          const prev = rec.open24h ? +rec.open24h : null;
+          const chg = prev != null ? last - prev : null;
+          return { id: c.id, last, chg, chg_pct: prev ? chg / prev * 100 : null, time: new Date(+rec.ts).toISOString(), source: "okx" };
+        }));
+        return { venue: "okx", rows };
+      },
+    ];
+
+    // Prefer last working venue, then try in order
+    const order = state.cryptoVenue
+      ? [venues[["binance","coinbase","kraken","okx"].indexOf(state.cryptoVenue)].bind(null), ...venues]
+      : venues;
+    // unique
+    const tried = new Set();
+    for (const fn of order) {
+      const name = fn.name;
+      if (tried.has(fn)) continue;
+      tried.add(fn);
+      try {
+        const out = await fn();
+        state.cryptoVenue = out.venue;
+        mergeCrypto(out.rows, out.venue);
+        return;
+      } catch (e) {
+        continue;
+      }
+    }
+    $("#crypto-asof").textContent = "crypto live feed unavailable";
+  }
+
+  function mergeCrypto(rows, venue) {
+    if (!state.macro || !state.macro.rows) return;
+    const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+    state.macro.rows = state.macro.rows.map((r) => {
+      const n = by[r.id];
+      if (!n) return r;
+      return { ...r, last: n.last, chg: n.chg, chg_pct: n.chg_pct, time: n.time, status: "ok", source: n.source };
+    });
+    applyMacro(state.macro.rows);
+    // update last intra bar close for a livelier line
+    if (state.intra && state.intra.bars && state.intra.bars.length && by.BTCUSD) {
+      const last = state.intra.bars[state.intra.bars.length - 1];
+      last.c = by.BTCUSD.last;
+      if (by.BTCUSD.last > last.h) last.h = by.BTCUSD.last;
+      if (by.BTCUSD.last < last.l) last.l = by.BTCUSD.last;
+    }
+    $("#crypto-asof").textContent = "crypto live " + venue + " " + new Date().toISOString().slice(11, 19) + "Z";
+    if (state.chartMode === "fan") redrawChart();
+  }
+
+  // -------- events --------
+  $("#cmd-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    handleCommand($("#cmd").value);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      $("#cmd").blur();
+      returnToFan();
+    }
+    if (e.key === "/" && document.activeElement !== $("#cmd")) {
+      e.preventDefault();
+      $("#cmd").focus();
+    }
+  });
+
+  $("#map-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-map]");
+    if (!b) return;
+    state.mapMode = b.dataset.map;
+    $("#map-tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("is-on", x === b));
+    drawMap();
+  });
+  $("#chart-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-range]");
+    if (!b) return;
+    state.chartRange = b.dataset.range;
+    $("#chart-tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("is-on", x === b));
+    if (b.dataset.range === "BTST") {
+      state.chartMode = "btst";
+      redrawChart();
+      return;
+    }
+    // ranges other than 1D on the fan: if GP not open, just stay on fan (intraday only is 1D).
+    // 5D/1M/… for BTC daily if history is cached
+    if (state.chartMode === "gp" && state.gpId) {
+      redrawChart();
+      return;
+    }
+    if (b.dataset.range === "1D") {
+      returnToFan();
+      return;
+    }
+    // open BTC GP for longer ranges
+    openGP("BTCUSD");
+  });
+  $("#news-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-filter]");
+    if (!b) return;
+    state.newsFilter = b.dataset.filter;
+    $("#news-tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("is-on", x === b));
+    renderNews();
+  });
+  document.querySelector(".menubar").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-jump]");
+    if (b) {
+      const t = document.getElementById(b.dataset.jump);
+      if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (e.target.id === "btn-refresh") loadAll();
+  });
+
+  window.addEventListener("resize", () => {
+    drawMap();
+    redrawChart();
+  });
+
+  function tickClock() {
+    $("#clock").textContent = clockGmt(new Date());
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  loadAll().then(() => {
+    fetchLiveCrypto();
+    setInterval(fetchLiveCrypto, 5000);
+  });
+})();

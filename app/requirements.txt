@@ -1,0 +1,9 @@
+textual>=1.0
+textual-dev
+textual-plotext
+yfinance
+ccxt
+feedparser
+pandas
+shapely
+requests

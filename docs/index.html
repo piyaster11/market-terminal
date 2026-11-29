@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MARKET TERMINAL</title>
+  <meta name="description" content="Bloomberg-style market terminal. Live public data. Not investment advice.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/terminal.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="cmd-row">
+        <span class="cmd-key" aria-hidden="true"></span>
+        <form id="cmd-form" autocomplete="off">
+          <input id="cmd" type="text" spellcheck="false" maxlength="40"
+            placeholder="TICKER GP  ·  Enter charts 2 years of daily candles  ·  Esc returns to the BTC forecast">
+        </form>
+        <button type="submit" form="cmd-form" id="go" title="Run command">GO</button>
+      </div>
+      <div class="snapshot">DATA SNAPSHOT &nbsp;·&nbsp; <span id="clock">—</span> GMT</div>
+    </header>
+
+    <nav class="menubar" aria-label="Main">
+      <button class="menu-item is-active" data-jump="board">Global Markets</button>
+      <button class="menu-item" data-jump="stories">QuickTake</button>
+      <button class="menu-item" data-jump="indices">Markets</button>
+      <button class="menu-item" data-jump="news">News</button>
+      <button class="menu-item" data-jump="chart">Research</button>
+      <button class="menu-item" data-jump="chart">Analytics</button>
+      <button class="menu-item" disabled title="Not available in this public build">Portfolios</button>
+      <span class="menu-spacer"></span>
+      <button class="menu-item" id="btn-refresh" title="Reload cached data">Options</button>
+    </nav>
+
+    <main class="board" id="board">
+      <section class="panel" id="indices">
+        <h2><i></i>GLOBAL EQUITIES <span>| MAJOR INDICES</span></h2>
+        <div class="tbl-wrap" id="tbl-indices"><div class="empty">Loading…</div></div>
+      </section>
+
+      <section class="panel" id="stocks">
+        <h2><i></i>GLOBAL EQUITIES <span>| KEY STOCKS (US)</span></h2>
+        <div class="tbl-wrap" id="tbl-stocks"><div class="empty">Loading…</div></div>
+      </section>
+
+      <section class="panel" id="impact">
+        <h2><i></i>GLOBAL MARKETS <span>| MARKET IMPACT</span></h2>
+        <div class="map-tabs" id="map-tabs">
+          <button data-map="equity" class="is-on">World Map</button>
+          <button data-map="equity">Equity Move</button>
+          <button data-map="fx">Currency Move</button>
+          <button data-map="commodity">Commodity Move</button>
+        </div>
+        <div class="map-body">
+          <div class="map-legend" id="map-legend"></div>
+          <svg id="world-map" role="img" aria-label="World market map"></svg>
+          <div class="map-msg" id="map-msg" hidden></div>
+        </div>
+        <div class="map-foot" id="map-foot">Global equity markets</div>
+      </section>
+
+      <section class="panel" id="macro">
+        <h2><i></i>GLOBAL MACRO INDICATORS <span>| RATES · FX · COMMODITIES · CRYPTO</span></h2>
+        <div class="tbl-wrap" id="tbl-macro"><div class="empty">Loading…</div></div>
+      </section>
+
+      <section class="panel" id="chart">
+        <h2><i></i><span id="chart-title">MARKET MOVE</span> <span id="chart-sub">| INTRADAY (BTC)</span></h2>
+        <div class="chart-tabs" id="chart-tabs">
+          <button data-range="1D" class="is-on">1D</button>
+          <button data-range="5D">5D</button>
+          <button data-range="1M">1M</button>
+          <button data-range="6M">6M</button>
+          <button data-range="YTD">YTD</button>
+          <button data-range="1Y">1Y</button>
+          <button data-range="BTST">BTST</button>
+        </div>
+        <div class="chart-stage">
+          <canvas id="plot"></canvas>
+          <div class="chart-quote" id="chart-quote"></div>
+          <div class="chart-empty" id="chart-empty" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel" id="stories">
+        <h2><i></i>GLOBAL MARKET THEMES <span>| TOP STORIES</span></h2>
+        <ol class="stories" id="top-stories"><li class="empty">Loading…</li></ol>
+      </section>
+
+      <section class="panel panel-news" id="news">
+        <div class="news-head">
+          <h2><i></i>LATEST GLOBAL NEWS <span>&amp; MARKET IMPACT</span></h2>
+          <div class="news-tabs" id="news-tabs">
+            <button data-filter="all" class="is-on">ALL News</button>
+            <button data-filter="equities">Equities</button>
+            <button data-filter="macro">Macro</button>
+            <button data-filter="commodities">Commodities</button>
+            <button data-filter="crypto">Crypto</button>
+          </div>
+        </div>
+        <div class="news-table" id="news-table"><div class="empty">Loading…</div></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div>
+        Not investment advice. Figures are from public sources and may be delayed or fail.
+        Crypto quotes refresh in the browser about every 5 seconds; everything else is cached
+        in <code>data/</code> by a GitHub Actions job (about every 30 minutes).
+      </div>
+      <div class="foot-meta">
+        <span id="data-asof">data as of —</span>
+        · <span id="crypto-asof">crypto —</span>
+        · <a href="https://github.com/piyaster11/market-terminal">source</a>
+        · times in GMT, with a Bangkok (UTC+7) stamp in the data files
+      </div>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="js/terminal.js"></script>
+</body>
+</html>

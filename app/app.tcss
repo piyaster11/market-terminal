@@ -1,0 +1,80 @@
+Screen {
+    background: #000000;
+    color: #e6e6e6;
+    layout: vertical;
+}
+
+#topbar {
+    height: 3;
+    dock: top;
+    layout: horizontal;
+}
+
+#cmd {
+    width: 1fr;
+    border: solid #3a4a8a;
+    background: #000000;
+    color: #e6e6e6;
+}
+
+#snapshot {
+    width: 42;
+    color: #e2b07a;
+    content-align: right middle;
+    padding: 0 1;
+}
+
+#menubar {
+    height: 1;
+    background: #6e1a1e;
+    color: #f3f3f3;
+    padding: 0 1;
+}
+
+#board {
+    layout: grid;
+    grid-size: 3 3;
+    grid-rows: 1fr 1fr auto;
+    grid-columns: 1fr 1fr 1fr;
+    height: 1fr;
+}
+
+.panel {
+    border: solid #2a2a2a;
+    padding: 0 1;
+}
+
+#indices { row: 1; column: 1; }
+#stocks  { row: 1; column: 2; }
+#impact  { row: 1; column: 3; }
+#macro   { row: 2; column: 1; }
+#chart   { row: 2; column: 2; }
+#stories { row: 2; column: 3; }
+#news    { row: 3; column: 1 / 4; height: 12; }
+
+.ptitle {
+    color: #e6e6e6;
+    text-style: bold;
+}
+
+DataTable {
+    height: 1fr;
+    background: #000000;
+}
+
+DataTable > .datatable--header {
+    color: #e2b07a;
+    text-style: none;
+}
+
+#footer {
+    height: 2;
+    color: #7a7a7a;
+    padding: 0 1;
+    dock: bottom;
+}
+
+.up { color: #8fd68c; }
+.dn { color: #dd5a55; }
+.amber { color: #e2b07a; }
+.dim { color: #8a8a8a; }
