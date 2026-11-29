@@ -1,8 +1,13 @@
 name: Refresh market data
 
+# Schedule re-registered 2026-11-29. The original "7,37 * * * *" produced zero
+# `schedule` events in ~6 hours after the repo was created. GitHub often
+# does not start a new repo's cron until the workflow file changes.
+# GITHUB_TOKEN cannot workflow_dispatch (or repository_dispatch) the next run,
+# so a self-chained dispatch is not possible on the free default token.
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "8,38 * * * *"
   workflow_dispatch:
   push:
     paths:
@@ -19,7 +24,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +37,10 @@ jobs:
 
       - name: Fetch data
         run: python scripts/refresh_data.py
+
+      - name: Refresh holders if stale (once a day)
+        continue-on-error: true
+        run: python scripts/refresh_holders.py --if-stale-hours 20
 
       - name: Commit if data changed
         run: |

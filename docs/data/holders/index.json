@@ -1,0 +1,114 @@
+{
+  "asof": "2026-11-29T16:52:51Z",
+  "tickers": [
+    {
+      "ticker": "NVDA",
+      "available": true,
+      "name": "NVIDIA CORP",
+      "cik": "0001045810",
+      "holders": 18,
+      "transactions": 200,
+      "shares_outstanding": 24100000000
+    },
+    {
+      "ticker": "TSLA",
+      "available": true,
+      "name": "Tesla, Inc.",
+      "cik": "0001318605",
+      "holders": 12,
+      "transactions": 200,
+      "shares_outstanding": 3952757946
+    },
+    {
+      "ticker": "PLTR",
+      "available": true,
+      "name": "Palantir Technologies Inc.",
+      "cik": "0001321655",
+      "holders": 13,
+      "transactions": 200,
+      "shares_outstanding": 2409153000
+    },
+    {
+      "ticker": "AMD",
+      "available": true,
+      "name": "ADVANCED MICRO DEVICES INC",
+      "cik": "0000002488",
+      "holders": 13,
+      "transactions": 200,
+      "shares_outstanding": 1640087251
+    },
+    {
+      "ticker": "AAPL",
+      "available": true,
+      "name": "Apple Inc.",
+      "cik": "0000320193",
+      "holders": 13,
+      "transactions": 123,
+      "shares_outstanding": 14532182000
+    },
+    {
+      "ticker": "MSFT",
+      "available": true,
+      "name": "MICROSOFT CORP",
+      "cik": "0000789019",
+      "holders": 22,
+      "transactions": 57,
+      "shares_outstanding": 7426194552
+    },
+    {
+      "ticker": "META",
+      "available": true,
+      "name": "Meta Platforms, Inc.",
+      "cik": "0001326801",
+      "holders": 17,
+      "transactions": 200,
+      "shares_outstanding": 2543000000
+    },
+    {
+      "ticker": "GOOGL",
+      "available": true,
+      "name": "Alphabet Inc.",
+      "cik": "0001652044",
+      "holders": 16,
+      "transactions": 200,
+      "shares_outstanding": 12294000000
+    },
+    {
+      "ticker": "AMZN",
+      "available": true,
+      "name": "AMAZON COM INC",
+      "cik": "0001018724",
+      "holders": 18,
+      "transactions": 200,
+      "shares_outstanding": 10813138306
+    },
+    {
+      "ticker": "AVGO",
+      "available": true,
+      "name": "Broadcom Inc.",
+      "cik": "0001730168",
+      "holders": 15,
+      "transactions": 200,
+      "shares_outstanding": 4773629865
+    },
+    {
+      "ticker": "MSTR",
+      "available": true,
+      "name": "Strategy Inc",
+      "cik": "0001050446",
+      "holders": 18,
+      "transactions": 200,
+      "shares_outstanding": 362441000
+    },
+    {
+      "ticker": "COIN",
+      "available": true,
+      "name": "Coinbase Global, Inc.",
+      "cik": "0001679788",
+      "holders": 19,
+      "transactions": 200,
+      "shares_outstanding": 264756000
+    }
+  ],
+  "asof_bangkok": "2026-11-29T23:52:51+07:00"
+}

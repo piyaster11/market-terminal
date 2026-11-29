@@ -1,0 +1,49 @@
+name: Refresh holders (EDGAR)
+
+# Daily is enough for Form 4 / 13G / 13D and shares outstanding.
+# A workflow-file change also re-registers this schedule on GitHub.
+on:
+  schedule:
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/refresh_holders.py"
+      - ".github/workflows/holders.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: market-data-docs
+  cancel-in-progress: false
+
+jobs:
+  holders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch EDGAR holders
+        env:
+          # Official SEC User-Agent (name + contact). Stay under 10 req/s in the script.
+          EDGAR_USER_AGENT: "piyaster11 market-terminal piyaster11@users.noreply.github.com"
+        run: python scripts/refresh_holders.py
+
+      - name: Commit if holders changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/holders
+          if git diff --staged --quiet; then
+            echo "No holders changes"
+          else
+            git commit -m "Refresh EDGAR holders"
+            git pull --rebase --autostash origin main
+            git push
+          fi

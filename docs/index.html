@@ -17,7 +17,7 @@
         <span class="cmd-key" aria-hidden="true"></span>
         <form id="cmd-form" autocomplete="off">
           <input id="cmd" type="text" spellcheck="false" maxlength="40"
-            placeholder="TICKER GP  ·  Enter charts 2 years of daily candles  ·  Esc returns to the BTC forecast">
+            placeholder="TICKER GP  ·  TICKER HDS  ·  Esc returns">
         </form>
         <button type="submit" form="cmd-form" id="go" title="Run command">GO</button>
       </div>
@@ -31,6 +31,7 @@
       <button class="menu-item" data-jump="news">News</button>
       <button class="menu-item" data-jump="chart">Research</button>
       <button class="menu-item" data-jump="chart">Analytics</button>
+      <button class="menu-item" id="menu-hds" title="Holders / insider filings">Holders</button>
       <button class="menu-item" disabled title="Not available in this public build">Portfolios</button>
       <span class="menu-spacer"></span>
       <button class="menu-item" id="btn-refresh" title="Reload cached data">Options</button>
@@ -78,6 +79,7 @@
           <button data-range="YTD">YTD</button>
           <button data-range="1Y">1Y</button>
           <button data-range="BTST">BTST</button>
+          <button data-range="HDS">HDS</button>
         </div>
         <div class="chart-stage">
           <canvas id="plot"></canvas>
@@ -103,6 +105,20 @@
           </div>
         </div>
         <div class="news-table" id="news-table"><div class="empty">Loading…</div></div>
+      </section>
+
+      <section class="panel panel-hds" id="hds" hidden>
+        <div class="hds-top">
+          <h2><i></i><span id="hds-title">HOLDERS</span> <span id="hds-sub">| HDS</span></h2>
+          <div class="hds-tabs" id="hds-tabs">
+            <button data-hds="current" class="is-on">Current</button>
+            <button data-hds="insiders">Insider Transactions</button>
+            <button data-hds="summary">Ownership Summary</button>
+          </div>
+        </div>
+        <div class="hds-meta" id="hds-meta"></div>
+        <div class="hds-body" id="hds-body"><div class="empty">Type a key-stock ticker and HDS, e.g. NVDA HDS.</div></div>
+        <div class="hds-foot" id="hds-foot"></div>
       </section>
     </main>
 

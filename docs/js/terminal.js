@@ -7,6 +7,8 @@
   const CRYPTO_SET = new Set(["BTCUSD","ETHUSD","SOLUSD","XRPUSD"]);
   const COMMODITY = new Set(["GC1","CL1","SI1"]);
   const MACRO_SET = new Set(["USGG10YR","DXY","EURUSD","USDJPY","GC1","CL1","SI1"]);
+  const KEY_HDS = ["NVDA","TSLA","PLTR","AMD","AAPL","MSFT","META","GOOGL","AMZN","AVGO","MSTR","COIN"];
+  const PRIVATE_HINT = new Set(["ANTHROPIC","ANTHROPICAI","CLAUDE"]);
 
   const CRYPTO_LIVE = [
     { id: "BTCUSD", binance: "BTCUSDT", coinbase: "BTC-USD", kraken: "XBTUSD", okx: "BTC-USDT" },
@@ -51,9 +53,14 @@
     historyIndex: null,
     historyCache: {},
     mapMode: "equity",
-    chartMode: "fan", // fan | gp | btst
+    chartMode: "fan", // fan | gp | btst | hds
     chartRange: "1D",
     gpId: null,
+    hdsId: null,
+    hdsTab: "current",
+    holdersCache: {},
+    holdersIndex: null,
+    hdsOpen: false,
     newsFilter: "all",
     cryptoVenue: null,
     tip: null,
@@ -698,6 +705,7 @@
       backtest: loadJSON("data/backtest.json"),
       world: loadJSON("data/world.geojson"),
       historyIndex: loadJSON("data/history_index.json"),
+      holdersIndex: loadJSON("data/holders/index.json"),
     };
     const entries = Object.entries(jobs);
     const results = await Promise.allSettled(entries.map(([, p]) => p));
@@ -748,9 +756,243 @@
     redrawChart();
   }
 
+
+  function fmtShares(v) {
+    if (v == null || Number.isNaN(Number(v))) return "—";
+    const n = Number(v);
+    const a = Math.abs(n);
+    if (a >= 1e12) return (n / 1e12).toFixed(2).replace(/\.00$/, "") + "T";
+    if (a >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, "") + "B";
+    if (a >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M";
+    return Math.round(n).toLocaleString("en-US");
+  }
+  function fmtPos(v) {
+    if (v == null || Number.isNaN(Number(v))) return "—";
+    return Math.round(Number(v)).toLocaleString("en-US");
+  }
+  function fmtFileDt(s) {
+    if (!s) return "—";
+    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return s;
+    return m[2] + "/" + m[3] + "/" + m[1].slice(2);
+  }
+  function fmtMoney(v) {
+    if (v == null || Number.isNaN(Number(v))) return "—";
+    const n = Number(v);
+    const a = Math.abs(n);
+    if (a >= 1e9) return (n < 0 ? "-" : "") + "$" + (a / 1e9).toFixed(2) + "B";
+    if (a >= 1e6) return (n < 0 ? "-" : "") + "$" + (a / 1e6).toFixed(2) + "M";
+    if (a >= 1e3) return (n < 0 ? "-" : "") + "$" + (a / 1e3).toFixed(2) + "K";
+    return (n < 0 ? "-" : "") + "$" + a.toFixed(2);
+  }
+  function fmtPx(v) {
+    if (v == null || Number.isNaN(Number(v))) return "—";
+    const n = Number(v);
+    const d = Math.abs(n) >= 100 ? 2 : 4;
+    return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtPlainPct(v) {
+    if (v == null || Number.isNaN(Number(v))) return "—";
+    return Number(v).toFixed(2);
+  }
+
+  function closeHDS() {
+    state.hdsOpen = false;
+    document.getElementById("app").classList.remove("hds-on");
+    const panel = $("#hds");
+    if (panel) panel.hidden = true;
+    document.querySelectorAll(".menubar .menu-item").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.jump === "board" || b.textContent === "Global Markets");
+    });
+    const hdsTabBtn = document.querySelector('#chart-tabs button[data-range="HDS"]');
+    if (hdsTabBtn) hdsTabBtn.classList.remove("is-on");
+  }
+
+  function defaultHdsTicker() {
+    if (state.hdsId) return state.hdsId;
+    if (state.gpId && KEY_HDS.includes(state.gpId)) return state.gpId;
+    return "NVDA";
+  }
+
+  async function openHDS(id) {
+    const ticker = (id || defaultHdsTicker() || "NVDA").toUpperCase();
+    state.hdsOpen = true;
+    state.hdsId = ticker;
+    document.getElementById("app").classList.add("hds-on");
+    const panel = $("#hds");
+    if (panel) panel.hidden = false;
+    document.querySelectorAll(".menubar .menu-item").forEach((b) => {
+      b.classList.toggle("is-active", b.id === "menu-hds");
+    });
+    document.querySelectorAll("#chart-tabs button").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.range === "HDS");
+    });
+    $("#hds-title").textContent = ticker;
+    $("#hds-sub").textContent = "| HDS";
+    $("#hds-meta").innerHTML = "";
+    $("#hds-foot").textContent = "";
+    $("#hds-body").innerHTML = '<div class="empty">Loading holders…</div>';
+    if (PRIVATE_HINT.has(ticker)) {
+      renderHDSError(ticker, "This name is a private company and has no SEC EDGAR holdings data. Private issuers are not invented here.");
+      return;
+    }
+    if (!state.holdersCache[ticker]) {
+      try {
+        state.holdersCache[ticker] = await loadJSON("data/holders/" + ticker + ".json");
+      } catch (e) {
+        state.holdersCache[ticker] = null;
+      }
+    }
+    renderHDS();
+  }
+
+  function renderHDSError(ticker, msg) {
+    $("#hds-title").textContent = ticker + "  HDS";
+    $("#hds-sub").textContent = "| HOLDERS";
+    $("#hds-meta").innerHTML = "";
+    $("#hds-body").innerHTML = '<div class="empty">' + msg + "</div>";
+    $("#hds-foot").textContent = "Sources: SEC EDGAR only. No estimated or mock holdings.";
+  }
+
+  function renderHDS() {
+    if (!state.hdsOpen) return;
+    const ticker = state.hdsId || defaultHdsTicker();
+    const d = state.holdersCache[ticker];
+    if (!d) {
+      const listed = ((state.holdersIndex && state.holdersIndex.tickers) || []).map((x) => x.ticker).join(", ") || KEY_HDS.join(", ");
+      renderHDSError(
+        ticker,
+        ticker + " is not in the holders cache. HDS is pre-generated for the 12 key stocks (" + listed + "). Other tickers and private companies are not shown rather than guessed."
+      );
+      return;
+    }
+    if (!d.available) {
+      renderHDSError(ticker, d.reason || (ticker + " has no usable SEC EDGAR holdings data."));
+      return;
+    }
+    const cusip = d.cusip ? 'CUSIP <span class="cusip">' + d.cusip + "</span>" : "CUSIP —";
+    $("#hds-title").textContent = ticker + "  " + (d.name || "");
+    $("#hds-sub").textContent = "| " + cusip.replace(/<[^>]+>/g, "");
+    const meta = [];
+    meta.push('<span class="k">CUSIP</span> <span class="v cusip">' + (d.cusip || "—") + "</span>");
+    meta.push('<span class="k">Shrs Out</span> <span class="v">' + fmtShares(d.shares_outstanding) + "</span>");
+    if (d.shares_outstanding_date) {
+      meta.push('<span class="k">Shrs as of</span> <span class="v">' + fmtFileDt(d.shares_outstanding_date) + "</span>");
+    }
+    if (d.cik) meta.push('<span class="k">CIK</span> <span class="v">' + d.cik + "</span>");
+    if (d.exchange) meta.push('<span class="k">' + d.exchange + "</span>");
+    const cached = ((state.holdersIndex && state.holdersIndex.tickers) || []).length || KEY_HDS.length;
+    const held = d.summary && d.summary.institutional_13g_pct != null ? fmtPlainPct(d.summary.institutional_13g_pct) : "—";
+    meta.push('<span class="k">5%+ inst. % Out</span> <span class="v">' + held + "</span>");
+    $("#hds-meta").innerHTML = meta.join("");
+    const tab = state.hdsTab || "current";
+    document.querySelectorAll("#hds-tabs button").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.hds === tab);
+    });
+    if (tab === "insiders") renderHdsInsiders(d);
+    else if (tab === "summary") renderHdsSummary(d);
+    else renderHdsCurrent(d);
+    const asof = d.asof ? "as of " + d.asof : "";
+    $("#hds-foot").textContent = (d.source_note || "") + (asof ? "  ·  " + asof : "");
+  }
+
+  function renderHdsCurrent(d) {
+    const rows = d.holders || [];
+    if (!rows.length) {
+      $("#hds-body").innerHTML = '<div class="empty">No current 5%+ beneficial owners or Form 4 insider positions were parsed from the latest filings.</div>';
+      return;
+    }
+    let html = '<table class="hds"><thead><tr>';
+    html += "<th></th><th>Holder Name</th><th class=\"num\">Position</th><th class=\"num\">%</th><th class=\"num\">Latest Chg</th><th>File Dt</th><th>Source</th>";
+    html += "</tr></thead><tbody>";
+    rows.forEach((h, i) => {
+      const chg = h.latest_chg;
+      let chgCls = "num";
+      if (chg != null && chg < 0) chgCls += " dn";
+      else if (chg != null && chg > 0) chgCls += " up";
+      html += "<tr>";
+      html += '<td class="idx">' + (i + 1) + ".</td>";
+      html += '<td class="name" title="' + (h.role || "") + '">' + (h.name || "—") + "</td>";
+      html += '<td class="num">' + fmtPos(h.position) + "</td>";
+      html += '<td class="num">' + fmtPlainPct(h.pct) + "</td>";
+      html += '<td class="' + chgCls + '">' + (chg == null ? "—" : fmtChg(chg, 0)) + "</td>";
+      html += "<td>" + fmtFileDt(h.file_dt) + "</td>";
+      html += '<td class="src">' + (h.source || "—") + (h.type === "insider" && h.role ? " · " + h.role : "") + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    $("#hds-body").innerHTML = html;
+  }
+
+  function renderHdsInsiders(d) {
+    const rows = d.insider_transactions || [];
+    if (!rows.length) {
+      $("#hds-body").innerHTML = '<div class="empty">No Form 4 transactions were parsed for this ticker.</div>';
+      return;
+    }
+    let html = '<table class="hds"><thead><tr>';
+    html += "<th>Date</th><th>Insider</th><th>Role</th><th>Type</th><th class=\"num\">Shares</th><th class=\"num\">Price</th><th class=\"num\">Value</th><th class=\"num\">Held After</th>";
+    html += "</tr></thead><tbody>";
+    rows.forEach((t) => {
+      const side = (t.side || t.code || "—");
+      const sl = String(side).toLowerCase();
+      let sideCls = "";
+      if (sl === "sell" || sl === "s" || sl.indexOf("dispos") === 0) sideCls = "side-sell";
+      else if (sl === "buy" || sl === "p" || sl.indexOf("acquir") === 0) sideCls = "side-buy";
+      html += "<tr>";
+      html += "<td>" + fmtFileDt(t.date) + "</td>";
+      html += '<td class="name">' + (t.insider || "—") + "</td>";
+      html += '<td class="role">' + (t.role || "—") + "</td>";
+      html += '<td class="' + sideCls + '">' + side + "</td>";
+      html += '<td class="num">' + fmtPos(t.shares) + "</td>";
+      html += '<td class="num">' + fmtPx(t.price) + "</td>";
+      html += '<td class="num">' + fmtMoney(t.value) + "</td>";
+      html += '<td class="num">' + fmtPos(t.held_after) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table>";
+    $("#hds-body").innerHTML = html;
+  }
+
+  function renderHdsSummary(d) {
+    const s = d.summary || {};
+    const card = (lbl, big, sub) =>
+      '<div class="hds-card"><div class="lbl">' + lbl + '</div><div class="big">' + big + '</div><div class="sub">' + (sub || "") + "</div></div>";
+    let html = '<div class="hds-summary">';
+    html += card(
+      "INSIDER (Form 4, directors & officers)",
+      (s.insider_pct != null ? fmtPlainPct(s.insider_pct) + "%" : "—"),
+      (s.insider_count || 0) + " people · " + fmtPos(s.insider_shares) + " shrs"
+    );
+    html += card(
+      "INSTITUTIONAL 5%+ (SC 13G)",
+      (s.institutional_13g_pct != null ? fmtPlainPct(s.institutional_13g_pct) + "%" : "—"),
+      (s.institutional_13g_count || 0) + " filers · " + fmtPos(s.institutional_13g_shares) + " shrs"
+    );
+    html += card(
+      "OTHER 5%+ (SC 13D)",
+      (s.other_13d_pct != null ? fmtPlainPct(s.other_13d_pct) + "%" : "—"),
+      (s.other_13d_count || 0) + " filers · " + fmtPos(s.other_13d_shares) + " shrs"
+    );
+    html += card("SHARES OUTSTANDING", fmtShares(d.shares_outstanding), d.shares_outstanding_date ? "as of " + d.shares_outstanding_date : "EDGAR companyfacts");
+    html += "</div>";
+    html += '<div class="hds-note">' + (s.note || d.source_note || "") + "</div>";
+    $("#hds-body").innerHTML = html;
+  }
+
   function handleCommand(text) {
     const parts = text.trim().split(/\s+/).filter(Boolean);
     if (!parts.length) return;
+    const upper = parts.map((p) => p.toUpperCase());
+    const hdsAt = upper.indexOf("HDS");
+    if (hdsAt >= 0) {
+      const rest = parts.filter((_, i) => i !== hdsAt).join(" ");
+      const sym = rest ? resolveTicker(rest) : defaultHdsTicker();
+      if (sym) openHDS(sym);
+      else openHDS("NVDA");
+      return;
+    }
+    if (state.hdsOpen) closeHDS();
     const last = parts[parts.length - 1].toUpperCase();
     if (last === "BTST" || (parts.length === 1 && last === "BTST")) {
       state.chartMode = "btst";
@@ -881,6 +1123,10 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       $("#cmd").blur();
+      if (state.hdsOpen) {
+        closeHDS();
+        return;
+      }
       returnToFan();
     }
     if (e.key === "/" && document.activeElement !== $("#cmd")) {
@@ -901,6 +1147,11 @@
     if (!b) return;
     state.chartRange = b.dataset.range;
     $("#chart-tabs").querySelectorAll("button").forEach((x) => x.classList.toggle("is-on", x === b));
+    if (b.dataset.range === "HDS") {
+      openHDS(defaultHdsTicker());
+      return;
+    }
+    if (state.hdsOpen) closeHDS();
     if (b.dataset.range === "BTST") {
       state.chartMode = "btst";
       redrawChart();
@@ -927,12 +1178,23 @@
     renderNews();
   });
   document.querySelector(".menubar").addEventListener("click", (e) => {
+    if (e.target.id === "menu-hds") {
+      openHDS(defaultHdsTicker());
+      return;
+    }
+    if (state.hdsOpen && e.target.closest("button[data-jump]")) closeHDS();
     const b = e.target.closest("button[data-jump]");
     if (b) {
       const t = document.getElementById(b.dataset.jump);
       if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     if (e.target.id === "btn-refresh") loadAll();
+  });
+  $("#hds-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-hds]");
+    if (!b) return;
+    state.hdsTab = b.dataset.hds;
+    renderHDS();
   });
 
   window.addEventListener("resize", () => {
