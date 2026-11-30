@@ -19,7 +19,7 @@ and a static GitHub Pages version under `docs/` so it can be hosted without a se
 - **MARKET MOVE | INTRADAY (BTC)**: 5-minute chart, with a Kronos 100-path forecast fan when a real forecast has been produced
 - **NEWS** from public RSS, tagged to tickers
 - Type `NVDA GP` and Enter for two years of daily candles with the 50- and 200-day averages. Esc returns to the fan.
-- Type `NVDA HDS` (or the Holders menu / HDS tab) for a Bloomberg-style holders screen: current 5%+ beneficial owners and Form 4 insider positions, insider transactions, and an ownership summary. Pre-generated for the 12 key stocks only; other tickers show a 'not cached' message. Private companies are not invented.
+- Type `AAPL HDS` (or the Holders menu / HDS tab, the ticker tabs and dropdown on that screen, or click a key-stock row) for a Bloomberg-style holders screen: current 5%+ beneficial owners and Form 4 insider positions, insider transactions, and an ownership summary. Coverage is every US-listed equity shown on the terminal. Indices, crypto, FX, commodities and non-US listings get a clear 'no SEC ownership data' note. Private companies are not invented.
 - `BTC BTST` (or the BTST tab): 50/200 trend rule vs buy and hold, 0.1% fees, fill on the next bar. The last 30% of the sample is a holdout.
 
 Crypto quotes refresh in the browser about every 5 seconds from a CORS-friendly public API (Binance, then Coinbase, Kraken or OKX). Everything else is read from `docs/data/*.json`.

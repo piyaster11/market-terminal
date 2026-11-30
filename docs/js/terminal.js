@@ -9,6 +9,8 @@
   const MACRO_SET = new Set(["USGG10YR","DXY","EURUSD","USDJPY","GC1","CL1","SI1"]);
   const KEY_HDS = ["NVDA","TSLA","PLTR","AMD","AAPL","MSFT","META","GOOGL","AMZN","AVGO","MSTR","COIN"];
   const PRIVATE_HINT = new Set(["ANTHROPIC","ANTHROPICAI","CLAUDE"]);
+  const INDEX_SET = new Set(["SPX","CCMP","NDX","INDU","RTY","VIX","DAX","UKX","N225","HSI","KOSPI","SX5E","SPTSX","IBOV","SHCOMP","NIFTY","AS51"]);
+  const FX_SET = new Set(["DXY","EURUSD","USDJPY"]);
 
   const CRYPTO_LIVE = [
     { id: "BTCUSD", binance: "BTCUSDT", coinbase: "BTC-USD", kraken: "XBTUSD", okx: "BTC-USDT" },
@@ -131,8 +133,12 @@
       return;
     }
     const body = rows.map((r) => {
+      const tid = (r.id || "").replace(/"/g, "");
+      const trOpen = tid
+        ? `<tr data-ticker="${tid}" title="${opts.hdsClick ? "Open holders (HDS)" : ""}">`
+        : "<tr>";
       if (r.status !== "ok" || r.last == null) {
-        return `<tr>
+        return `${trOpen}
           ${tickerCell(r.id, r.flag)}
           <td class="name">${r.name || ""}</td>
           <td class="num na">unavailable</td>
@@ -142,7 +148,7 @@
         </tr>`;
       }
       const d = r.decimals;
-      return `<tr>
+      return `${trOpen}
         ${tickerCell(r.id, r.flag)}
         <td class="name">${r.name || ""}</td>
         <td class="num">${fmtNum(r.last, d)}</td>
@@ -685,7 +691,7 @@
   function renderAll() {
     if (state.quotes) {
       renderTable($("#tbl-indices"), state.quotes.indices);
-      renderTable($("#tbl-stocks"), state.quotes.stocks);
+      renderTable($("#tbl-stocks"), state.quotes.stocks, { hdsClick: true });
     }
     if (state.macro) applyMacro(state.macro.rows);
     renderNews();
@@ -808,10 +814,75 @@
     if (hdsTabBtn) hdsTabBtn.classList.remove("is-on");
   }
 
+  function hdsTickers() {
+    const seen = new Set();
+    const out = [];
+    const add = (t) => {
+      const id = String(t || "").toUpperCase().trim();
+      if (!id || seen.has(id)) return;
+      seen.add(id);
+      out.push(id);
+    };
+    KEY_HDS.forEach(add);
+    ((state.quotes && state.quotes.stocks) || []).forEach((r) => add(r.id));
+    ((state.holdersIndex && state.holdersIndex.tickers) || []).forEach((x) => add(x.ticker || x));
+    return out;
+  }
+  function isUsEquityTicker(id) {
+    const t = (id || "").toUpperCase();
+    if (!t) return false;
+    if (hdsTickers().includes(t)) return true;
+    if ((state.quotes && state.quotes.stocks || []).some((r) => r.id === t)) return true;
+    return false;
+  }
+  function nonSecNote(id) {
+    const t = (id || "").toUpperCase();
+    if (PRIVATE_HINT.has(t)) {
+      return t + " is a private company and has no SEC EDGAR holdings data. Private issuers are not invented here.";
+    }
+    if (CRYPTO_SET.has(t)) {
+      return t + " is a crypto pair, not a US-listed SEC-registered equity, so there is no SEC ownership or Form 4 data.";
+    }
+    if (COMMODITY.has(t) || t === "USGG10YR") {
+      return t + " is a macro or commodity symbol, not a US-listed SEC-registered equity, so there is no SEC ownership or Form 4 data.";
+    }
+    if (FX_SET.has(t)) {
+      return t + " is a currency symbol, not a US-listed SEC-registered equity, so there is no SEC ownership or Form 4 data.";
+    }
+    if (INDEX_SET.has(t)) {
+      return t + " is a market index, not a US-listed SEC-registered equity, so there is no SEC ownership or Form 4 data.";
+    }
+    return null;
+  }
   function defaultHdsTicker() {
-    if (state.hdsId) return state.hdsId;
-    if (state.gpId && KEY_HDS.includes(state.gpId)) return state.gpId;
-    return "NVDA";
+    if (state.hdsId && isUsEquityTicker(state.hdsId)) return state.hdsId;
+    if (state.gpId && isUsEquityTicker(state.gpId)) return state.gpId;
+    const list = hdsTickers();
+    return list[0] || "NVDA";
+  }
+  function renderHdsPicker() {
+    const list = hdsTickers();
+    const cur = (state.hdsId || defaultHdsTicker() || "").toUpperCase();
+    const sel = $("#hds-select");
+    const tabs = $("#hds-ticker-tabs");
+    if (sel) {
+      sel.innerHTML = list.map((t) => {
+        const rec = ((state.holdersIndex && state.holdersIndex.tickers) || []).find((x) => (x.ticker || x) === t);
+        const name = (rec && rec.name) || "";
+        const label = name ? t + " — " + name : t;
+        return "<option value=\"" + t + "\"" + (t === cur ? " selected" : "") + ">" + label + "</option>";
+      }).join("");
+      if (cur && !list.includes(cur)) {
+        sel.insertAdjacentHTML("afterbegin", "<option value=\"" + cur + "\" selected>" + cur + "</option>");
+      }
+    }
+    if (tabs) {
+      tabs.innerHTML = list.map((t) =>
+        "<button type=\"button\" role=\"tab\" data-hds-ticker=\"" + t + "\" class=\"" + (t === cur ? "is-on" : "") + "\" aria-selected=\"" + (t === cur ? "true" : "false") + "\">" + t + "</button>"
+      ).join("");
+      const on = tabs.querySelector("button.is-on");
+      if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    }
   }
 
   async function openHDS(id) {
@@ -832,8 +903,10 @@
     $("#hds-meta").innerHTML = "";
     $("#hds-foot").textContent = "";
     $("#hds-body").innerHTML = '<div class="empty">Loading holders…</div>';
-    if (PRIVATE_HINT.has(ticker)) {
-      renderHDSError(ticker, "This name is a private company and has no SEC EDGAR holdings data. Private issuers are not invented here.");
+    renderHdsPicker();
+    const blocked = nonSecNote(ticker);
+    if (blocked) {
+      renderHDSError(ticker, blocked);
       return;
     }
     if (!state.holdersCache[ticker]) {
@@ -852,17 +925,20 @@
     $("#hds-meta").innerHTML = "";
     $("#hds-body").innerHTML = '<div class="empty">' + msg + "</div>";
     $("#hds-foot").textContent = "Sources: SEC EDGAR only. No estimated or mock holdings.";
+    renderHdsPicker();
   }
 
   function renderHDS() {
     if (!state.hdsOpen) return;
     const ticker = state.hdsId || defaultHdsTicker();
     const d = state.holdersCache[ticker];
+    renderHdsPicker();
     if (!d) {
-      const listed = ((state.holdersIndex && state.holdersIndex.tickers) || []).map((x) => x.ticker).join(", ") || KEY_HDS.join(", ");
+      const listed = hdsTickers().join(", ");
+      const note = nonSecNote(ticker);
       renderHDSError(
         ticker,
-        ticker + " is not in the holders cache. HDS is pre-generated for the 12 key stocks (" + listed + "). Other tickers and private companies are not shown rather than guessed."
+        note || (ticker + " has no SEC ownership data in the cache. Holders are pre-generated for US-listed equities shown on this terminal (" + listed + "). Other names are not invented.")
       );
       return;
     }
@@ -1195,6 +1271,31 @@
     if (!b) return;
     state.hdsTab = b.dataset.hds;
     renderHDS();
+  });
+  $("#hds-select").addEventListener("change", (e) => {
+    const t = e.target.value;
+    if (t) openHDS(t);
+  });
+  $("#hds-ticker-tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-hds-ticker]");
+    if (!b) return;
+    openHDS(b.dataset.hdsTicker);
+  });
+  function tickerFromRow(e, rootSel) {
+    const tr = e.target.closest(rootSel + " tr[data-ticker]");
+    return tr ? tr.dataset.ticker : null;
+  }
+  $("#tbl-stocks").addEventListener("click", (e) => {
+    const t = tickerFromRow(e, "#tbl-stocks");
+    if (t) openHDS(t);
+  });
+  $("#tbl-indices").addEventListener("click", (e) => {
+    const t = tickerFromRow(e, "#tbl-indices");
+    if (t) openHDS(t);
+  });
+  $("#tbl-macro").addEventListener("click", (e) => {
+    const t = tickerFromRow(e, "#tbl-macro");
+    if (t) openHDS(t);
   });
 
   window.addEventListener("resize", () => {

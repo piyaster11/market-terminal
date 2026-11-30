@@ -17,7 +17,7 @@
         <span class="cmd-key" aria-hidden="true"></span>
         <form id="cmd-form" autocomplete="off">
           <input id="cmd" type="text" spellcheck="false" maxlength="40"
-            placeholder="TICKER GP  ·  TICKER HDS  ·  Esc returns">
+            placeholder="TICKER HDS  ·  TICKER GP  ·  click a key stock for holders  ·  Esc returns">
         </form>
         <button type="submit" form="cmd-form" id="go" title="Run command">GO</button>
       </div>
@@ -115,6 +115,11 @@
             <button data-hds="insiders">Insider Transactions</button>
             <button data-hds="summary">Ownership Summary</button>
           </div>
+        </div>
+        <div class="hds-picker" id="hds-picker">
+          <label class="hds-pick-label" for="hds-select">Ticker</label>
+          <select id="hds-select" aria-label="Select a US-listed stock for holders"></select>
+          <div class="hds-ticker-tabs" id="hds-ticker-tabs" role="tablist" aria-label="Key stocks"></div>
         </div>
         <div class="hds-meta" id="hds-meta"></div>
         <div class="hds-body" id="hds-body"><div class="empty">Type a key-stock ticker and HDS, e.g. NVDA HDS.</div></div>

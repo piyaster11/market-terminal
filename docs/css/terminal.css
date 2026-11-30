@@ -491,3 +491,71 @@ table.hds td.side-sell { color: var(--red); }
   #app.hds-on .board { display: flex; }
   #hds { min-height: 70vh; }
 }
+
+/* ---------- HDS ticker picker ---------- */
+.hds-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid #222;
+  margin-bottom: 2px;
+}
+.hds-pick-label {
+  color: var(--amber);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  flex: 0 0 auto;
+}
+#hds-select {
+  background: #000;
+  color: var(--val);
+  border: 1px solid #3a4a8a;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  min-height: 32px;
+  min-width: 140px;
+  max-width: 100%;
+  cursor: pointer;
+}
+#hds-select:focus { outline: 1px solid var(--amber); }
+.hds-ticker-tabs {
+  display: flex;
+  flex: 1 1 220px;
+  gap: 4px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0;
+  min-width: 0;
+}
+.hds-ticker-tabs button {
+  background: #0a0a0a;
+  border: 1px solid #2a2a2a;
+  color: var(--amber);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  letter-spacing: 0.04em;
+}
+.hds-ticker-tabs button.is-on {
+  color: #000;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+.hds-ticker-tabs button:hover { border-color: var(--amber); }
+table.qt tr[data-ticker] { cursor: pointer; }
+table.qt tr[data-ticker]:hover td { background: #121212; }
+table.qt tr[data-ticker] td.ticker { text-decoration: underline dotted; text-underline-offset: 2px; }
+@media (max-width: 960px) {
+  .hds-picker { flex-direction: column; align-items: stretch; }
+  #hds-select { width: 100%; max-width: none; min-height: 40px; font-size: 14px; }
+  .hds-ticker-tabs { flex-wrap: wrap; overflow-x: visible; }
+  .hds-ticker-tabs button { min-height: 40px; font-size: 13px; padding: 8px 12px; }
+}

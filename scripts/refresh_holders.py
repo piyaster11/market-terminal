@@ -1270,6 +1270,23 @@ def empty_payload(ticker: str, reason: str, meta: Optional[dict] = None) -> dict
     }
 
 
+
+def discover_tickers() -> list[str]:
+    """Every US-listed equity shown on the terminal, starting with the key-stock board."""
+    tickers = list(KEY_TICKERS)
+    quotes = ROOT / "docs" / "data" / "quotes.json"
+    if quotes.exists():
+        try:
+            data = json.loads(quotes.read_text())
+            for r in data.get("stocks") or []:
+                t = str(r.get("id") or "").upper().strip()
+                if t and t not in tickers:
+                    tickers.append(t)
+        except Exception as e:
+            print(f"quotes.json ticker scan failed: {e}", flush=True)
+    return tickers
+
+
 def stale_hours() -> float | None:
     for a in sys.argv[1:]:
         if a.startswith("--if-stale-hours="):
@@ -1303,7 +1320,7 @@ def main() -> int:
         return 0
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     only = [t.upper() for t in sys.argv[1:] if not t.startswith("-") and not t.startswith("--") and not t.replace(".", "", 1).isdigit()]
-    tickers = only or KEY_TICKERS
+    tickers = only or discover_tickers()
     client = EdgarClient()
     try:
         try:
