@@ -1,4 +1,4 @@
-name: Kronos BTC forecast
+name: Kronos gold forecast
 
 # Schedule re-registered 2026-11-29 (was "12 */3 * * *"; no schedule events had fired).
 on:
@@ -38,7 +38,7 @@ jobs:
             pip install --quiet -r Kronos/requirements.txt || true
           fi
 
-      - name: Refresh 5-minute bars first
+      - name: Refresh gold spot 5-minute bars first
         continue-on-error: true
         run: |
           pip install --quiet yfinance ccxt feedparser pandas requests
@@ -57,7 +57,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No forecast changes"
           else
-            git commit -m "Refresh Kronos BTC forecast"
+            git commit -m "Refresh Kronos gold forecast"
             git pull --rebase --autostash origin main
             git push
           fi

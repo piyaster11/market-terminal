@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run a real Kronos-small 100-path forecast on BTC 5-minute bars.
+"""Run a real Kronos-small 100-path forecast on GOLD SPOT (XAU/USD) 5-minute bars.
 
-Never writes a fake fan. If the model cannot run, forecast.json is marked
-available=false with the reason.
+Never writes a fake fan. If the model cannot run, a previous GOLD fan is kept
+when one exists; a leftover BTC fan is never treated as gold.
 """
 from __future__ import annotations
 
@@ -35,15 +35,17 @@ def fail(reason: str, **extra) -> int:
             prev = json.loads(dest.read_text(encoding="utf-8"))
         except Exception:
             prev = {}
-    if prev.get("available") and prev.get("paths"):
+    gold_syms = {"XAUUSD", "XAU=", "GOLD"}
+    if prev.get("available") and prev.get("paths") and prev.get("symbol") in gold_syms:
         prev["last_error"] = reason
         prev["last_error_at"] = asof
         prev.update(extra)
         write_forecast(prev)
-        print("Kronos failed but a previous real fan was kept:", reason, file=sys.stderr)
+        print("Kronos failed but a previous real gold fan was kept:", reason, file=sys.stderr)
         return 0
     write_forecast({
         "available": False,
+        "symbol": "XAUUSD",
         "reason": reason,
         "asof": asof,
         **extra,
@@ -53,7 +55,7 @@ def fail(reason: str, **extra) -> int:
 
 
 def main() -> int:
-    intra_path = DATA / "btc_intraday.json"
+    intra_path = DATA / "gold_intraday.json"
     intra = {}
     if intra_path.exists():
         try:
@@ -65,15 +67,24 @@ def main() -> int:
         try:
             sys.path.insert(0, str(ROOT / "scripts"))
             import refresh_data as rd
-            bars, src = rd.fetch_btc_5m(400)
-            intra = {"symbol": "BTCUSD", "interval": "5m", "bars": bars, "asof": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "status": "ok", "source": src}
+            bars, src = rd.fetch_gold_5m(400)
+            intra = {
+                "symbol": "XAUUSD",
+                "name": "GOLD SPOT (XAU/USD)",
+                "interval": "5m",
+                "bars": bars,
+                "asof": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "status": "ok",
+                "source": src,
+                "note": "CNBC XAU= Gold / US Dollar Spot. Not COMEX futures and not PAXG/XAUT.",
+            }
             intra_path.parent.mkdir(parents=True, exist_ok=True)
             intra_path.write_text(json.dumps(intra, separators=(",", ":")), encoding="utf-8")
-            print(f"Fetched {len(bars)} 5m bars from {src}", flush=True)
+            print(f"Fetched {len(bars)} gold 5m bars from {src}", flush=True)
         except Exception as e:
-            return fail(f"Not enough BTC 5-minute bars to run Kronos ({len(bars)}).", error=str(e)[:400])
+            return fail(f"Not enough gold spot 5-minute bars to run Kronos ({len(bars)}).", error=str(e)[:400])
     if len(bars) < 50:
-        return fail(f"Not enough BTC 5-minute bars to run Kronos ({len(bars)}).")
+        return fail(f"Not enough gold spot 5-minute bars to run Kronos ({len(bars)}).")
 
     # Prefer a local clone; otherwise try to import from a sibling checkout.
     if (KRONOS_DIR / "model").is_dir():
@@ -113,7 +124,7 @@ def main() -> int:
         [last_t + timedelta(minutes=5 * (i + 1)) for i in range(44)], utc=True
     ))
 
-    print(f"Loading Kronos-small on {device}  lookback={lookback}  bars_ahead=44", flush=True)
+    print(f"Loading Kronos-small on {device}  gold 5m  lookback={lookback}  bars_ahead=44 (~3h40m)", flush=True)
     try:
         tokenizer = KronosTokenizer.from_pretrained("NeoQuasar/Kronos-Tokenizer-base")
         model = Kronos.from_pretrained("NeoQuasar/Kronos-small")
@@ -152,6 +163,9 @@ def main() -> int:
     times = [t.strftime("%Y-%m-%dT%H:%M:%SZ") for t in y_ts.dt.to_pydatetime()]
     write_forecast({
         "available": True,
+        "symbol": "XAUUSD",
+        "name": "GOLD SPOT (XAU/USD)",
+        "source": intra.get("source") or "CNBC XAU=",
         "model": "NeoQuasar/Kronos-small",
         "tokenizer": "NeoQuasar/Kronos-Tokenizer-base",
         "device": device,
@@ -166,9 +180,9 @@ def main() -> int:
         "times": times,
         "paths": paths,
         "asof": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "note": "100 independently sampled paths. Not investment advice.",
+        "note": "100 independently sampled paths on CNBC XAU= gold spot 5-minute bars. Gold trades about 23 hours on weekdays; 400-bar lookback is ~33 trading hours and the 44-step horizon is ~3 hours 40 minutes. Not investment advice.",
     })
-    print(f"Wrote {DATA / 'forecast.json'}  {len(paths)} paths  last_close={window[-1]['c']}")
+    print(f"Wrote {DATA / 'forecast.json'}  gold  {len(paths)} paths  last_close={window[-1]['c']}")
     return 0
 
 

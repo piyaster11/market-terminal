@@ -5,8 +5,8 @@
   };
   const EQUITY = new Set(["NVDA","TSLA","PLTR","AMD","AAPL","MSFT","META","GOOGL","AMZN","AVGO","MSTR","COIN","SPX","CCMP","NDX","INDU","RTY","VIX","DAX","UKX","N225","HSI","KOSPI","SX5E","SPTSX","IBOV","SHCOMP","NIFTY","AS51"]);
   const CRYPTO_SET = new Set(["BTCUSD","ETHUSD","SOLUSD","XRPUSD"]);
-  const COMMODITY = new Set(["GC1","CL1","SI1"]);
-  const MACRO_SET = new Set(["USGG10YR","DXY","EURUSD","USDJPY","GC1","CL1","SI1"]);
+  const COMMODITY = new Set(["XAUUSD","GC1","CL1","SI1"]);
+  const MACRO_SET = new Set(["USGG10YR","DXY","EURUSD","USDJPY","XAUUSD","GC1","CL1","SI1"]);
   const KEY_HDS = ["NVDA","TSLA","PLTR","AMD","AAPL","MSFT","META","GOOGL","AMZN","AVGO","MSTR","COIN"];
   const PRIVATE_HINT = new Set(["ANTHROPIC","ANTHROPICAI","CLAUDE"]);
   const INDEX_SET = new Set(["SPX","CCMP","NDX","INDU","RTY","VIX","DAX","UKX","N225","HSI","KOSPI","SX5E","SPTSX","IBOV","SHCOMP","NIFTY","AS51"]);
@@ -35,7 +35,8 @@
     ETH: "ETHUSD", ETHUSD: "ETHUSD", ETHUSDT: "ETHUSD",
     SOL: "SOLUSD", SOLUSD: "SOLUSD", SOLUSDT: "SOLUSD",
     XRP: "XRPUSD", XRPUSD: "XRPUSD", XRPUSDT: "XRPUSD",
-    GOLD: "GC1", GC: "GC1", GC1: "GC1", "GC=F": "GC1",
+    GOLD: "XAUUSD", XAU: "XAUUSD", XAUUSD: "XAUUSD", "XAU=": "XAUUSD", XAUUSDX: "XAUUSD",
+    GC: "GC1", GC1: "GC1", "GC=F": "GC1", GOLDFUT: "GC1",
     OIL: "CL1", CL: "CL1", CL1: "CL1", WTI: "CL1", "CL=F": "CL1",
     SILVER: "SI1", SI: "SI1", SI1: "SI1", "SI=F": "SI1",
     DXY: "DXY", "DX-Y.NYB": "DXY",
@@ -357,17 +358,25 @@
     ctx.clearRect(0, 0, w, h);
     const bars = (state.intra && state.intra.bars) || [];
     if (!bars.length) {
-      setChartEmpty("BTC 5-minute bars are unavailable.");
+      setChartEmpty("Gold spot 5-minute bars are unavailable.");
       return;
     }
     setChartEmpty("");
-    // Today's session (UTC) on the left; if thin, last 8 hours
-    const lastT = parseIso(bars[bars.length - 1].t);
-    const startToday = new Date(Date.UTC(lastT.getUTCFullYear(), lastT.getUTCMonth(), lastT.getUTCDate()));
-    let hist = bars.filter((b) => parseIso(b.t) >= startToday);
-    if (hist.length < 20) hist = bars.slice(-Math.min(bars.length, 96)); // ~8h
+    // Gold trades ~23h on weekdays with a daily break. Start at the last gap >= 90 minutes.
+    const gapMs = 90 * 60 * 1000;
+    let sess = 0;
+    for (let i = 1; i < bars.length; i++) {
+      const a = parseIso(bars[i - 1].t), b = parseIso(bars[i].t);
+      if (a && b && b - a >= gapMs) sess = i;
+    }
+    let hist = bars.slice(sess);
+    if (hist.length < 20) hist = bars.slice(-Math.min(bars.length, 276)); // ~23h
 
-    const fc = state.forecast && state.forecast.available ? state.forecast : null;
+    const goldSym = new Set(["XAUUSD", "XAU=", "GOLD"]);
+    const fc = state.forecast && state.forecast.available
+      && Array.isArray(state.forecast.paths) && state.forecast.paths.length
+      && (!state.forecast.symbol || goldSym.has(state.forecast.symbol))
+      ? state.forecast : null;
     const paths = fc && Array.isArray(fc.paths) && fc.paths.length ? fc.paths : null;
     const fTimes = fc && fc.times ? fc.times.map(parseIso) : null;
     const nPred = paths ? paths[0].length : 0;
@@ -433,12 +442,16 @@
       });
     }
 
-    const q = findRow("BTCUSD");
+    const q = findRow("XAUUSD");
+    const lastBar = hist[hist.length - 1];
+    const lastPx = (q && q.last != null) ? q.last : (lastBar ? lastBar.c : null);
+    const chg = (q && q.chg != null) ? q.chg : null;
+    const chgPct = (q && q.chg_pct != null) ? q.chg_pct : null;
     const quote = $("#chart-quote");
-    if (q && q.last != null) {
-      quote.innerHTML = `<div class="sym">BTCUSD</div>
-        <div>Last  ${fmtNum(q.last, 0)}</div>
-        <div class="${clsChg(q.chg)}">Chg  ${fmtChg(q.chg, 0)}  (${fmtPct(q.chg_pct)})</div>
+    if (lastPx != null) {
+      quote.innerHTML = `<div class="sym">GOLD SPOT  XAU/USD</div>
+        <div>Last  ${fmtNum(lastPx, 2)}</div>
+        <div class="${clsChg(chg)}">Chg  ${fmtChg(chg, 2)}  (${fmtPct(chgPct)})</div>
         <div class="k-tag">${paths ? `KRONOS · ${paths.length} PATHS` : "KRONOS FAN UNAVAILABLE"}</div>`;
     } else {
       quote.innerHTML = "";
@@ -593,7 +606,7 @@
       $("#chart-title").textContent = state.gpId;
       $("#chart-sub").textContent = "| GP  2Y DAILY  ·  50 / 200";
       if (!h) {
-        setChartEmpty(`History for ${state.gpId} is not cached. Only pre-generated KEY STOCKS, major indices, BTC/ETH/SOL/XRP and a few macro symbols can open GP on this static site.`);
+        setChartEmpty(`History for ${state.gpId} is not cached. Only pre-generated KEY STOCKS, major indices, BTC/ETH/SOL/XRP, GOLD SPOT (XAU/USD) and a few macro symbols can open GP on this static site.`);
         $("#chart-quote").innerHTML = "";
         const canvas = $("#plot");
         const { w, h: hh } = resizeCanvas(canvas);
@@ -603,8 +616,8 @@
       drawCandleChart(h, state.gpId);
       return;
     }
-    $("#chart-title").textContent = "MARKET MOVE";
-    $("#chart-sub").textContent = "| INTRADAY (BTC)";
+    $("#chart-title").textContent = "GOLD SPOT";
+    $("#chart-sub").textContent = "| XAU/USD  INTRADAY  ·  5M";
     drawFanChart();
   }
 
@@ -706,7 +719,7 @@
       quotes: loadJSON("data/quotes.json"),
       macro: loadJSON("data/macro.json"),
       news: loadJSON("data/news.json"),
-      intra: loadJSON("data/btc_intraday.json"),
+      intra: loadJSON("data/gold_intraday.json"),
       forecast: loadJSON("data/forecast.json"),
       backtest: loadJSON("data/backtest.json"),
       world: loadJSON("data/world.geojson"),
@@ -730,7 +743,7 @@
     const t = raw.trim().toUpperCase().replace(/\s+/g, "");
     if (!t) return null;
     if (ALIASES[t]) return ALIASES[t];
-    if (/^[A-Z0-9.^]{1,10}$/.test(t)) return t;
+    if (/^[A-Z0-9.^]{1,10}$/.test(t) || /^[A-Z]{2,6}=$/.test(t)) return t;
     return t;
   }
 
@@ -1180,15 +1193,68 @@
       return { ...r, last: n.last, chg: n.chg, chg_pct: n.chg_pct, time: n.time, status: "ok", source: n.source };
     });
     applyMacro(state.macro.rows);
-    // update last intra bar close for a livelier line
-    if (state.intra && state.intra.bars && state.intra.bars.length && by.BTCUSD) {
-      const last = state.intra.bars[state.intra.bars.length - 1];
-      last.c = by.BTCUSD.last;
-      if (by.BTCUSD.last > last.h) last.h = by.BTCUSD.last;
-      if (by.BTCUSD.last < last.l) last.l = by.BTCUSD.last;
-    }
     $("#crypto-asof").textContent = "crypto live " + venue + " " + new Date().toISOString().slice(11, 19) + "Z";
+    // BTC stays on the crypto strip only; do not stitch live bitcoin into the gold chart.
     if (state.chartMode === "fan") redrawChart();
+  }
+
+  function mergeGoldSpot(q) {
+    if (!q || !(q.last > 0)) return;
+    if (state.macro && state.macro.rows) {
+      state.macro.rows = state.macro.rows.map((r) => {
+        if (r.id !== "XAUUSD") return r;
+        const prev = r.prev != null ? r.prev : (q.chg != null ? q.last - q.chg : r.last);
+        const chg = q.chg != null ? q.chg : (prev != null ? q.last - prev : r.chg);
+        const chgPct = q.chg_pct != null ? q.chg_pct : (chg != null && prev ? chg / prev * 100 : r.chg_pct);
+        return { ...r, last: q.last, chg, chg_pct: chgPct, prev: prev, time: q.time || r.time, status: "ok", source: q.source || r.source };
+      });
+      applyMacro(state.macro.rows);
+    }
+    if (state.intra && state.intra.bars && state.intra.bars.length) {
+      const last = state.intra.bars[state.intra.bars.length - 1];
+      if (last.c && Math.abs(q.last - last.c) / last.c < 0.01) {
+        last.c = q.last;
+        if (q.last > last.h) last.h = q.last;
+        if (q.last < last.l) last.l = q.last;
+      }
+    }
+    if (state.chartMode === "fan") redrawChart();
+  }
+
+  async function fetchLiveGold() {
+    const tries = [
+      async () => {
+        const r = await fetch("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?requestMethod=quick&exthrs=1&noform=1&output=json&symbols=XAU%3D");
+        if (!r.ok) throw new Error("cnbc " + r.status);
+        const d = await r.json();
+        const rec = ((d.FormattedQuoteResult || {}).FormattedQuote || [])[0];
+        if (!rec || rec.last == null) throw new Error("cnbc empty");
+        const num = (v) => {
+          if (v == null || v === "") return null;
+          const n = +String(v).replace(/,/g, "");
+          return Number.isFinite(n) ? n : null;
+        };
+        const last = num(rec.last);
+        if (!last) throw new Error("cnbc last");
+        return { last, chg: num(rec.change), chg_pct: num(rec.change_pct), time: rec.last_time || new Date().toISOString(), source: "CNBC XAU=" };
+      },
+      async () => {
+        const r = await fetch("https://api.coinbase.com/v2/prices/XAU-USD/spot");
+        if (!r.ok) throw new Error("coinbase " + r.status);
+        const d = await r.json();
+        const last = +((d.data || {}).amount);
+        if (!last) throw new Error("coinbase empty");
+        return { last, chg: null, chg_pct: null, time: new Date().toISOString(), source: "Coinbase XAU-USD spot" };
+      },
+    ];
+    for (const fn of tries) {
+      try {
+        mergeGoldSpot(await fn());
+        return;
+      } catch (e) {
+        continue;
+      }
+    }
   }
 
   // -------- events --------
@@ -1243,8 +1309,8 @@
       returnToFan();
       return;
     }
-    // open BTC GP for longer ranges
-    openGP("BTCUSD");
+    // longer ranges on the gold panel open GOLD SPOT daily GP (BTC GP still works via BTC GP)
+    openGP("XAUUSD");
   });
   $("#news-tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-filter]");
@@ -1312,5 +1378,7 @@
   loadAll().then(() => {
     fetchLiveCrypto();
     setInterval(fetchLiveCrypto, 5000);
+    fetchLiveGold();
+    setInterval(fetchLiveGold, 30000);
   });
 })();

@@ -153,7 +153,8 @@ KEYWORDS = {
     "ETHUSD": r"\bethereum\b|\beth\b",
     "SOLUSD": r"\bsolana\b",
     "XRPUSD": r"\bxrp\b|\bripple\b",
-    "GC1": r"\bgold\b|\bbullion\b",
+    "XAUUSD": r"\bgold\b|\bbullion\b|\bxau\b",
+    "GC1": r"\bgold futures\b|\bcomex gold\b",
     "CL1": r"\bwti\b|\bcrude\b|\boil price\b|\brent\b",
     "SI1": r"\bsilver\b",
     "USGG10YR": r"\b10[- ]?year\b|\btreasury yield\b|\btreasuries\b|\bbond yield\b",
@@ -352,6 +353,7 @@ CNBC_SYMBOLS = {
     "BRL=X": "BRL=", "KRW=X": "KRW=", "HKD=X": "HKD=", "CHF=X": "CHF=",
     "SEK=X": "SEK=", "NOK=X": "NOK=", "MXN=X": "MXN=", "ZAR=X": "ZAR=",
     "THB=X": "THB=", "^TNX": "US10Y",
+    "XAU=": "XAU=", "XAUUSD": "XAU=",
 }
 for _s, _, _, _ in STOCKS:
     CNBC_SYMBOLS[_s] = _s
@@ -371,11 +373,39 @@ def parse_num(s):
         return None
 
 
+def parse_cnbc_last_time(lt) -> str | None:
+    """Convert a CNBC last_time string to UTC ISO. Date-only values keep the old noon-ish stamp."""
+    if lt is None or lt == "":
+        return None
+    if isinstance(lt, (int, float)) and lt > 10_000_000_000:
+        return datetime.fromtimestamp(int(lt) / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if isinstance(lt, (int, float)) and lt > 1_000_000_000:
+        return datetime.fromtimestamp(int(lt), timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    s = str(lt).strip()
+    m = re.match(
+        r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})$",
+        s,
+    )
+    if m:
+        head, off = m.group(1), m.group(2)
+        if off == "Z":
+            return head + "Z"
+        if ":" not in off:
+            off = off[:3] + ":" + off[3:]
+        dt = datetime.strptime(head + off, "%Y-%m-%dT%H:%M:%S%z")
+        return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", s) or re.match(r"^\d{4}-\d{2}-\d{2}[ T]", s):
+        return s[:10] + "T21:00:00Z"
+    return None
+
+
 def cnbc_quote(yahoo_symbol: str) -> dict | None:
     sym = CNBC_SYMBOLS.get(yahoo_symbol) or CNBC_SYMBOLS.get(yahoo_symbol.upper())
     if not sym:
-        # plain tickers often work as-is
-        if re.match(r"^[A-Z.]{1,10}$", yahoo_symbol):
+        # plain tickers, FX/metals spots (EUR=, XAU=) and CNBC futures (@GC.1)
+        if (re.match(r"^[A-Z.]{1,10}$", yahoo_symbol)
+                or re.match(r"^[A-Z]{2,6}=$", yahoo_symbol)
+                or yahoo_symbol.startswith("@")):
             sym = yahoo_symbol
         else:
             return None
@@ -401,10 +431,7 @@ def cnbc_quote(yahoo_symbol: str) -> dict | None:
         chg = last - prev
     if chg_pct is None and prev not in (None, 0) and chg is not None:
         chg_pct = chg / prev * 100.0
-    tiso = None
-    lt = rec.get("last_time") or ""
-    if re.match(r"\d{4}-\d{2}-\d{2}", str(lt)):
-        tiso = str(lt)[:10] + "T21:00:00Z"
+    tiso = parse_cnbc_last_time(rec.get("last_time") or rec.get("last_time_msec") or rec.get("last_time_fmt"))
     return {
         "yahoo": yahoo_symbol, "last": last, "prev": prev, "chg": chg, "chg_pct": chg_pct,
         "time": tiso, "name": rec.get("name") or rec.get("shortName"),
@@ -771,6 +798,82 @@ def fetch_btc_5m(limit: int = 400) -> tuple[list[dict], str]:
         except Exception as e:
             errors.append(f"{name}: {e}")
     raise RuntimeError(" | ".join(errors) or "all 5m venues failed")
+
+
+def cnbc_price_bars(symbol: str, interval: str, start: datetime, end: datetime) -> dict:
+    """CNBC harmony bars. XAU= is Gold / US Dollar Spot (not COMEX futures, not PAXG)."""
+    a = start.strftime("%Y%m%d") + "000000"
+    b = end.strftime("%Y%m%d%H%M%S")
+    url = (
+        "https://ts-api.cnbc.com/harmony/app/bars/"
+        f"{quote(symbol, safe='=')}/{interval.upper()}/{a}/{b}/adjusted/EST5EDT.json"
+    )
+    data = http_json(url, timeout=30)
+    raw = ((data.get("barData") or {}).get("priceBars")) or []
+    bars = []
+    for item in raw:
+        c = parse_num(item.get("close"))
+        if c is None:
+            continue
+        ms = item.get("tradeTimeinMills")
+        if ms is None:
+            continue
+        t = datetime.fromtimestamp(int(ms) / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        bars.append({
+            "t": t,
+            "o": parse_num(item.get("open")),
+            "h": parse_num(item.get("high")),
+            "l": parse_num(item.get("low")),
+            "c": c,
+            "v": parse_num(item.get("volume")) or 0,
+        })
+    meta = data.get("barData") or {}
+    status = data.get("status")
+    if status == "ERROR" and not bars:
+        raise RuntimeError(data.get("statusMessage") or "CNBC bars error")
+    return {
+        "bars": bars,
+        "symbol": meta.get("symbol") or symbol,
+        "name": meta.get("companyName"),
+        "exchange": meta.get("exchange"),
+        "source": f"CNBC {symbol} {interval.upper()}",
+    }
+
+
+def fetch_gold_5m(limit: int = 400) -> tuple[list[dict], str]:
+    now = datetime.now(timezone.utc)
+    rec = cnbc_price_bars("XAU=", "5M", now - timedelta(days=10), now + timedelta(hours=2))
+    bars = rec["bars"]
+    if len(bars) < 50:
+        raise RuntimeError(f"CNBC XAU= 5M returned {len(bars)} bars")
+    return bars[-limit:], rec["source"]
+
+
+def fetch_gold_daily(years: int = 5) -> tuple[list[dict], str]:
+    now = datetime.now(timezone.utc)
+    rec = cnbc_price_bars("XAU=", "1D", now - timedelta(days=365 * years + 10), now + timedelta(days=1))
+    bars = rec["bars"]
+    if len(bars) < 50:
+        raise RuntimeError(f"CNBC XAU= 1D returned {len(bars)} bars")
+    return bars, rec["source"]
+
+
+def gold_spot_quote() -> dict | None:
+    q = cnbc_quote("XAU=")
+    if q and q.get("last"):
+        return q
+    try:
+        d = http_json("https://api.coinbase.com/v2/prices/XAU-USD/spot", timeout=12)
+        amt = parse_num((d.get("data") or {}).get("amount"))
+        if amt:
+            return {
+                "yahoo": "XAU=", "last": amt, "prev": None, "chg": None, "chg_pct": None,
+                "time": now_iso(), "name": "Gold / US Dollar Spot",
+                "source": "Coinbase XAU-USD spot",
+            }
+    except Exception:
+        return None
+    return None
 
 
 def binance_daily_paged(symbol: str, years: int = 10) -> list[dict]:
@@ -1262,7 +1365,14 @@ def main() -> int:
     # rebuild in design order
     byid = {r["id"]: r for r in macro["rows"]}
     byid["USGG10YR"] = ten_row
-    order = ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "GC1", "CL1", "USGG10YR", "DXY", "EURUSD", "USDJPY", "SI1"]
+    gq = gold_spot_quote()
+    gold_row = row_from_quote("XAUUSD", "Gold Spot (XAU/USD)", "", gq, 2)
+    if gq:
+        gold_row["source"] = gq.get("source") or "CNBC XAU="
+        gold_row["name"] = "Gold Spot (XAU/USD)"
+    byid["XAUUSD"] = gold_row
+    lookup["XAUUSD"] = gold_row
+    order = ["BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "XAUUSD", "GC1", "CL1", "USGG10YR", "DXY", "EURUSD", "USDJPY", "SI1"]
     macro["rows"] = [byid[i] for i in order if i in byid]
     lookup["USGG10YR"] = ten_row
 
@@ -1300,6 +1410,45 @@ def main() -> int:
                 btc_intraday["kept_existing"] = True
                 log_feed("MARKET MOVE", "cached 5m", "BTCUSD", existing_intra["bars"][-1]["c"], existing_intra["bars"][-1]["t"], True)
     write_json(DATA / "btc_intraday.json", btc_intraday)
+
+    print("Fetching GOLD SPOT (XAU=) 5m bars...", flush=True)
+    gold_path = DATA / "gold_intraday.json"
+    existing_gold = None
+    if gold_path.exists():
+        try:
+            existing_gold = json.loads(gold_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_gold = None
+    gold_intraday = {"symbol": "XAUUSD", "interval": "5m", "bars": [], "asof": now_iso(), "status": "unavailable"}
+    try:
+        gbars, gsrc = fetch_gold_5m(400)
+        gold_intraday = {
+            "symbol": "XAUUSD",
+            "name": "GOLD SPOT (XAU/USD)",
+            "interval": "5m",
+            "bars": gbars,
+            "asof": now_iso(),
+            "status": "ok",
+            "source": gsrc,
+            "note": "CNBC XAU= Gold / US Dollar Spot. Not COMEX futures and not PAXG/XAUT.",
+        }
+        log_feed("GOLD SPOT", gsrc, "XAU=", gbars[-1]["c"], gbars[-1]["t"], True)
+    except Exception as e:
+        log_feed("GOLD SPOT", "5m", "XAU=", None, None, False, str(e)[:200])
+        if existing_gold and len(existing_gold.get("bars") or []) >= 50:
+            gold_intraday = existing_gold
+            gold_intraday["kept_existing"] = True
+            log_feed("GOLD SPOT", "cached 5m", "XAU=", existing_gold["bars"][-1]["c"], existing_gold["bars"][-1]["t"], True)
+        else:
+            gold_intraday = existing_gold or gold_intraday
+            if not (gold_intraday.get("bars")):
+                print("Gold 5m fetch failed and no cache to keep:", e, file=sys.stderr)
+    if gold_intraday.get("bars"):
+        write_json(gold_path, gold_intraday)
+    elif existing_gold and existing_gold.get("bars"):
+        print("Leaving existing gold_intraday.json in place (empty fetch).", flush=True)
+    else:
+        write_json(gold_path, gold_intraday)
 
     print("Fetching daily history for GP and backtest...", flush=True)
     history_index = {"asof": now_iso(), "tickers": {}}
@@ -1393,6 +1542,43 @@ def main() -> int:
         except Exception as e:
             log_feed("GP", "binance 1d", did, None, None, False, str(e)[:160])
 
+    # Gold spot daily for XAU GP / GOLD GP (spot, not GC=F futures)
+    gold_hist_path = HIST / "XAUUSD.json"
+    existing_gh = None
+    if gold_hist_path.exists():
+        try:
+            existing_gh = json.loads(gold_hist_path.read_text(encoding="utf-8"))
+        except Exception:
+            existing_gh = None
+    gold_daily = (existing_gh or {}).get("bars") if existing_gh else None
+    if gold_daily:
+        history_index["tickers"]["XAUUSD"] = {
+            "cnbc": "XAU=", "bars": len(gold_daily),
+            "start": gold_daily[0]["t"], "end": gold_daily[-1]["t"],
+        }
+        log_feed("GP", "cached 1d", "XAUUSD", len(gold_daily), gold_daily[-1]["t"], True)
+    try:
+        gdaily, gsrc = fetch_gold_daily(5)
+        if gdaily:
+            write_json(gold_hist_path, {
+                "id": "XAUUSD", "cnbc": "XAU=", "interval": "1d",
+                "bars": gdaily, "asof": now_iso(), "source": gsrc,
+                "name": "GOLD SPOT (XAU/USD)",
+                "note": "CNBC XAU= Gold / US Dollar Spot. Not COMEX futures and not PAXG/XAUT.",
+            })
+            history_index["tickers"]["XAUUSD"] = {
+                "cnbc": "XAU=", "bars": len(gdaily),
+                "start": gdaily[0]["t"], "end": gdaily[-1]["t"],
+            }
+            log_feed("GP", gsrc, "XAUUSD", len(gdaily), gdaily[-1]["t"], True)
+            gold_daily = gdaily
+        elif existing_gh and existing_gh.get("bars"):
+            print("Leaving existing XAUUSD daily history (empty fetch).", flush=True)
+    except Exception as e:
+        log_feed("GP", "CNBC XAU= 1D", "XAUUSD", None, None, False, str(e)[:200])
+        if existing_gh and existing_gh.get("bars"):
+            print("Keeping cached XAUUSD daily history after failed fetch.", flush=True)
+
     write_json(DATA / "history_index.json", history_index)
 
     print("Running 50/200 backtest on BTC...", flush=True)
@@ -1405,12 +1591,30 @@ def main() -> int:
         write_json(DATA / "backtest.json", {"available": False, "reason": "Not enough BTC daily bars to run the 50/200 backtest.", "asof": now_iso()})
         log_feed("BTST", "50/200 vs BH", "BTCUSD", None, None, False, "insufficient bars")
 
-    # Keep existing forecast if present; do not invent one
+    # Keep an existing GOLD fan if present; never invent one.
+    # A leftover BTC fan must not be drawn on the GOLD SPOT panel.
     fc_path = DATA / "forecast.json"
-    if not fc_path.exists():
+    prev_fc = None
+    if fc_path.exists():
+        try:
+            prev_fc = json.loads(fc_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev_fc = None
+    gold_syms = {"XAUUSD", "XAU=", "GOLD"}
+    if prev_fc and prev_fc.get("available") and prev_fc.get("paths"):
+        if prev_fc.get("symbol") not in gold_syms:
+            write_json(DATA / "forecast_btc.json", prev_fc)
+            write_json(fc_path, {
+                "available": False,
+                "symbol": "XAUUSD",
+                "reason": "Kronos gold forecast has not been run yet. The previous BTC fan was retired when the panel switched to GOLD SPOT.",
+                "asof": now_iso(),
+            })
+    elif not prev_fc:
         write_json(fc_path, {
             "available": False,
-            "reason": "Kronos forecast has not been run yet.",
+            "symbol": "XAUUSD",
+            "reason": "Kronos gold forecast has not been run yet.",
             "asof": now_iso(),
         })
 
