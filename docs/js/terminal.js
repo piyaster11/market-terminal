@@ -71,6 +71,89 @@
 
   const $ = (sel) => document.querySelector(sel);
 
+  const FALLBACK_TZ = "Asia/Bangkok";
+  const TZ_MODES = ["local", "bkk", "utc"];
+  const TZ_FOR_MODE = { bkk: "Asia/Bangkok", utc: "UTC" };
+
+  function detectLocalTz() {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      if (tz && typeof tz === "string") return tz;
+    } catch (e) { /* fall through */ }
+    return FALLBACK_TZ;
+  }
+  function loadTzMode() {
+    try {
+      const m = localStorage.getItem("mt-tz-mode");
+      if (TZ_MODES.includes(m)) return m;
+    } catch (e) { /* private mode */ }
+    return "local";
+  }
+  function saveTzMode(mode) {
+    try { localStorage.setItem("mt-tz-mode", mode); } catch (e) { /* ignore */ }
+  }
+  function activeTimeZone() {
+    const mode = state.tzMode || loadTzMode();
+    if (mode === "utc") return "UTC";
+    if (mode === "bkk") return "Asia/Bangkok";
+    return detectLocalTz() || FALLBACK_TZ;
+  }
+  function zonedParts(date, tz) {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      weekday: "short",
+      hourCycle: "h23",
+    });
+    const o = {};
+    for (const p of fmt.formatToParts(date)) {
+      if (p.type !== "literal") o[p.type] = p.value;
+    }
+    return o;
+  }
+  function zoneOffsetLabel(date, tz) {
+    try {
+      const fmt = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz, timeZoneName: "shortOffset", hour: "numeric",
+      });
+      const name = fmt.formatToParts(date).find((p) => p.type === "timeZoneName");
+      if (name && name.value) {
+        return name.value.replace("GMT", "UTC").replace("UTC+", "UTC+").replace(/^UTC$/, "UTC+0");
+      }
+    } catch (e) { /* ignore */ }
+    return tz === "UTC" ? "UTC" : "";
+  }
+  function zoneAbbrev(tz, date) {
+    if (tz === "UTC") return "UTC";
+    if (tz === "Asia/Bangkok") return "ICT";
+    try {
+      const name = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz, timeZoneName: "short",
+      }).formatToParts(date).find((p) => p.type === "timeZoneName");
+      if (name && name.value && !/^(GMT|UTC)/.test(name.value)) return name.value;
+    } catch (e) { /* ignore */ }
+    const off = zoneOffsetLabel(date, tz);
+    return off || tz;
+  }
+  function shortZoneLabel(tz, date) {
+    date = date || new Date();
+    if (tz === "Asia/Bangkok") return "ICT";
+    return zoneAbbrev(tz, date);
+  }
+  function longZoneLabel(tz, date) {
+    date = date || new Date();
+    const off = zoneOffsetLabel(date, tz) || "";
+    if (tz === "Asia/Bangkok") return off ? `BKK · ICT (${off})` : "BKK · ICT";
+    if (tz === "UTC") return "UTC";
+    const abbr = zoneAbbrev(tz, date);
+    return off && off !== abbr ? `${abbr} (${off})` : abbr;
+  }
+
   function fmtNum(v, d) {
     if (v == null || Number.isNaN(v)) return "—";
     const n = Number(v);
@@ -94,27 +177,50 @@
   }
   function parseIso(s) {
     if (!s) return null;
-    const d = new Date(s);
+    if (s instanceof Date) return Number.isNaN(s.getTime()) ? null : s;
+    let str = String(s).trim();
+    // CNBC sometimes emits offsets as -0500 rather than -05:00
+    str = str.replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
+    const d = new Date(str);
     return Number.isNaN(d.getTime()) ? null : d;
+  }
+  function formatInZone(d, opts) {
+    opts = opts || {};
+    const tz = activeTimeZone();
+    const p = zonedParts(d, tz);
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const mon = months[+p.month - 1] || p.month;
+    if (opts.clock) {
+      return `${p.day} ${mon.toUpperCase()} ${p.year}  ·  ${p.hour}:${p.minute}:${p.second}`;
+    }
+    if (opts.asof) {
+      const z = shortZoneLabel(tz, d);
+      return `${+p.day} ${mon} ${p.year} ${p.hour}:${p.minute}:${p.second} ${z}`;
+    }
+    if (opts.timeOnly) {
+      return `${p.hour}:${p.minute}${opts.seconds ? ":" + p.second : ""}`;
+    }
+    const nowp = zonedParts(opts.now || new Date(), tz);
+    if (p.year === nowp.year && p.month === nowp.month && p.day === nowp.day) {
+      return `${p.hour}:${p.minute}`;
+    }
+    return `${+p.day} ${mon}`;
   }
   function fmtTime(iso, now) {
     const d = parseIso(iso);
     if (!d) return "—";
-    const nowD = now || new Date();
-    const same = d.getUTCFullYear() === nowD.getUTCFullYear() &&
-      d.getUTCMonth() === nowD.getUTCMonth() &&
-      d.getUTCDate() === nowD.getUTCDate();
-    if (same) {
-      return String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
-    }
-    const mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getUTCMonth()];
-    return d.getUTCDate() + " " + mon;
+    return formatInZone(d, { now: now });
   }
-  function clockGmt(d) {
-    const pad = (n) => String(n).padStart(2, "0");
-    const mon = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][d.getUTCMonth()];
-    return `${pad(d.getUTCDate())} ${mon} ${d.getUTCFullYear()}  ·  ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+  function fmtStamp(iso) {
+    const d = parseIso(iso);
+    if (!d) return "—";
+    return formatInZone(d, { asof: true });
   }
+  function clockText(d) {
+    return formatInZone(d || new Date(), { clock: true });
+  }
+
+  state.tzMode = loadTzMode();
 
   async function loadJSON(path) {
     const r = await fetch(path, { cache: "no-store" });
@@ -412,15 +518,19 @@
     function yOf(v) { return y0 + (y1 - y0) * (1 - (v - ymin) / (ymax - ymin)); }
 
     const labels = [];
-    const span = tHistEnd - t0;
-    const hours = [8, 10, 12, 14, 16, 18, 20, 0, 2, 4, 6];
-    hours.forEach((hr) => {
-      const d = new Date(t0);
-      d.setUTCHours(hr, 0, 0, 0);
-      if (d.getTime() >= t0 && d.getTime() <= tHistEnd) {
-        labels.push({ t: (xOf(d.getTime()) - x0) / (x1 - x0), text: String(hr).padStart(2, "0") + ":00" });
+    const tz = activeTimeZone();
+    const hourWanted = new Set([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22]);
+    const stepMs = 15 * 60 * 1000;
+    for (let tms = Math.floor(t0 / stepMs) * stepMs; tms <= tHistEnd; tms += stepMs) {
+      if (tms < t0) continue;
+      const p = zonedParts(new Date(tms), tz);
+      if (p.minute === "00" && hourWanted.has(+p.hour)) {
+        const frac = (xOf(tms) - x0) / (x1 - x0);
+        if (frac >= 0 && frac <= 0.97) {
+          labels.push({ t: frac, text: String(p.hour).padStart(2, "0") + ":00" });
+        }
       }
-    });
+    }
     if (paths) labels.push({ t: (xSplit - x0) / (x1 - x0) + 0.02, text: "NEXT" });
 
     drawAxes(ctx, [x0, x1, y0, y1], [t0, tEnd], [ymin, ymax], dpr, labels);
@@ -509,11 +619,13 @@
     const n = bars.length;
     const bw = (x1 - x0) / n;
     const labels = [];
+    const tzY = activeTimeZone();
     bars.forEach((b, i) => {
       const d = parseIso(b.t);
       if (!d) return;
-      if (d.getUTCMonth() === 0 && d.getUTCDate() <= 3) {
-        labels.push({ t: (i + 0.5) / n, text: String(d.getUTCFullYear()) });
+      const zp = zonedParts(d, tzY);
+      if (zp.month === "01" && +zp.day <= 3) {
+        labels.push({ t: (i + 0.5) / n, text: zp.year });
       }
     });
     drawAxes(ctx, [x0, x1, y0, y1], [0, 1], [ymin, ymax], dpr, labels);
@@ -574,10 +686,13 @@
     const yOf = (v) => y0 + (y1 - y0) * (1 - (v - ymin) / (ymax - ymin));
     const xOf = (i) => x0 + (x1 - x0) * (i / (eq.length - 1));
     const labels = [];
+    const tzY = activeTimeZone();
     eq.forEach((e, i) => {
       const d = parseIso(e.t);
-      if (d && d.getUTCMonth() === 0 && d.getUTCDate() <= 8) {
-        labels.push({ t: i / (eq.length - 1), text: String(d.getUTCFullYear()) });
+      if (!d) return;
+      const zp = zonedParts(d, tzY);
+      if (zp.month === "01" && +zp.day <= 8) {
+        labels.push({ t: i / (eq.length - 1), text: zp.year });
       }
     });
     drawAxes(ctx, [x0, x1, y0, y1], [0, 1], [ymin, ymax], dpr, labels);
@@ -711,7 +826,9 @@
     drawMap();
     redrawChart();
     const asof = (state.quotes && state.quotes.asof) || (state.macro && state.macro.asof);
-    if (asof) $("#data-asof").textContent = "cached data " + asof;
+    if (asof) $("#data-asof").textContent = "cached data " + fmtStamp(asof);
+    const tzNote = $("#tz-note");
+    if (tzNote) tzNote.textContent = "times in " + longZoneLabel(activeTimeZone()) + " · stored as UTC";
   }
 
   async function loadAll() {
@@ -791,8 +908,15 @@
   }
   function fmtFileDt(s) {
     if (!s) return "—";
-    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) return s;
+    const raw = String(s).trim();
+    // Date-only SEC filing days stay as calendar dates (not shifted by zone).
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+      return raw.slice(5, 7) + "/" + raw.slice(8, 10) + "/" + raw.slice(2, 4);
+    }
+    const d = parseIso(raw);
+    if (d) return formatInZone(d, { asof: true });
+    const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return raw;
     return m[2] + "/" + m[3] + "/" + m[1].slice(2);
   }
   function fmtMoney(v) {
@@ -981,7 +1105,7 @@
     if (tab === "insiders") renderHdsInsiders(d);
     else if (tab === "summary") renderHdsSummary(d);
     else renderHdsCurrent(d);
-    const asof = d.asof ? "as of " + d.asof : "";
+    const asof = d.asof ? "as of " + fmtStamp(d.asof) : "";
     $("#hds-foot").textContent = (d.source_note || "") + (asof ? "  ·  " + asof : "");
   }
 
@@ -1193,7 +1317,7 @@
       return { ...r, last: n.last, chg: n.chg, chg_pct: n.chg_pct, time: n.time, status: "ok", source: n.source };
     });
     applyMacro(state.macro.rows);
-    $("#crypto-asof").textContent = "crypto live " + venue + " " + new Date().toISOString().slice(11, 19) + "Z";
+    $("#crypto-asof").textContent = "crypto live " + venue + " " + formatInZone(new Date(), { timeOnly: true, seconds: true }) + " " + shortZoneLabel(activeTimeZone());
     // BTC stays on the crypto strip only; do not stitch live bitcoin into the gold chart.
     if (state.chartMode === "fan") redrawChart();
   }
@@ -1369,11 +1493,98 @@
     redrawChart();
   });
 
+  function minutesInZone(date, tz) {
+    const p = zonedParts(date, tz);
+    return (+p.hour) * 60 + (+p.minute);
+  }
+  function weekdayInZone(date, tz) {
+    const w = zonedParts(date, tz).weekday;
+    const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return map[w] != null ? map[w] : -1;
+  }
+  function inSessions(mins, sessions) {
+    return sessions.some(([a, b]) => {
+      const lo = a.split(":").map(Number);
+      const hi = b.split(":").map(Number);
+      const x = lo[0] * 60 + lo[1], y = hi[0] * 60 + hi[1];
+      return mins >= x && mins < y;
+    });
+  }
+  function goldOpen(date) {
+    // Spot / COMEX-style: Sun 18:00 ET through Fri 17:00 ET, with a daily break 17:00–18:00 ET.
+    const tz = "America/New_York";
+    const wd = weekdayInZone(date, tz);
+    const mins = minutesInZone(date, tz);
+    if (wd === 6) return false;
+    if (wd === 0) return mins >= 18 * 60;
+    if (wd === 5) return mins < 17 * 60;
+    if (wd >= 1 && wd <= 4) return mins < 17 * 60 || mins >= 18 * 60;
+    return false;
+  }
+  function venueOpen(venue, date) {
+    if (venue.special === "gold") return goldOpen(date);
+    const wd = weekdayInZone(date, venue.tz);
+    if (wd === 0 || wd === 6) return false;
+    return inSessions(minutesInZone(date, venue.tz), venue.sessions);
+  }
+  const MARKET_VENUES = [
+    { id: "NY", name: "NY", tz: "America/New_York", sessions: [["09:30", "16:00"]] },
+    { id: "LDN", name: "London", tz: "Europe/London", sessions: [["08:00", "16:30"]] },
+    { id: "TYO", name: "Tokyo", tz: "Asia/Tokyo", sessions: [["09:00", "11:30"], ["12:30", "15:00"]] },
+    { id: "HK", name: "HK", tz: "Asia/Hong_Kong", sessions: [["09:30", "12:00"], ["13:00", "16:00"]] },
+    { id: "SET", name: "SET", tz: "Asia/Bangkok", sessions: [["10:00", "12:30"], ["14:00", "16:30"]] },
+    { id: "XAU", name: "Gold", tz: "America/New_York", special: "gold" },
+  ];
+  function renderHoursStrip() {
+    const el = $("#hours-strip");
+    if (!el) return;
+    const now = new Date();
+    el.innerHTML = MARKET_VENUES.map((v) => {
+      const open = venueOpen(v, now);
+      const p = zonedParts(now, v.tz);
+      const tm = p.hour + ":" + p.minute;
+      return `<span class="h ${open ? "open" : "closed"}"><span class="nm">${v.name}</span><span class="tm">${tm}</span><span class="st">${open ? "OPEN" : "CLOSED"}</span></span>`;
+    }).join("");
+  }
+  function syncTzToggle() {
+    const mode = state.tzMode || "local";
+    document.querySelectorAll("#tz-toggle button").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.tz === mode);
+    });
+  }
+  function applyTzMode(mode) {
+    if (!TZ_MODES.includes(mode)) mode = "local";
+    state.tzMode = mode;
+    saveTzMode(mode);
+    syncTzToggle();
+    tickClock();
+    renderAll();
+    if (state.hdsOpen && state.hdsId) {
+      const cached = state.holdersCache[state.hdsId];
+      if (cached) {
+        // re-paint foot/asof via existing renderer
+        try { openHDS(state.hdsId); } catch (e) { /* already open */ }
+      }
+    }
+  }
+
   function tickClock() {
-    $("#clock").textContent = clockGmt(new Date());
+    $("#clock").textContent = clockText(new Date());
+    const zl = $("#clock-zone");
+    if (zl) zl.textContent = longZoneLabel(activeTimeZone());
+    renderHoursStrip();
   }
   tickClock();
   setInterval(tickClock, 1000);
+
+  const tzToggle = $("#tz-toggle");
+  if (tzToggle) {
+    tzToggle.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-tz]");
+      if (b) applyTzMode(b.dataset.tz);
+    });
+  }
+  syncTzToggle();
 
   loadAll().then(() => {
     fetchLiveCrypto();

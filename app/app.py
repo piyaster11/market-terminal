@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from textual.app import App, ComposeResult
 from textual.binding import Binding
@@ -55,17 +56,109 @@ def _pct(v):
     return f"{sign}{v:.2f}%"
 
 
+FALLBACK_TZ = ZoneInfo("Asia/Bangkok")
+
+
+def _local_tz():
+    try:
+        tz = datetime.now().astimezone().tzinfo
+        if tz is not None:
+            return tz
+    except Exception:
+        pass
+    return FALLBACK_TZ
+
+
+def _now_local() -> datetime:
+    return datetime.now(_local_tz())
+
+
+def _to_local(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(_local_tz())
+
+
+def _tz_abbrev(dt: datetime | None = None) -> str:
+    d = dt or _now_local()
+    key = getattr(d.tzinfo, "key", None)
+    off = d.utcoffset() or timedelta(0)
+    hours, rem = divmod(int(off.total_seconds()), 3600)
+    if key == "Asia/Bangkok" or (hours == 7 and rem == 0 and key in (None, "ICT")):
+        return "BKK"
+    name = d.tzname() or ""
+    if name and name not in ("UTC", "GMT") and not name.startswith(("GMT", "UTC", "+")):
+        return name
+    sign = "+" if hours >= 0 else "-"
+    mins = abs(rem) // 60
+    if mins:
+        return f"UTC{sign}{abs(hours):02d}:{mins:02d}"
+    return "UTC" if hours == 0 else f"UTC{sign}{abs(hours)}"
+
+
 def _t(iso):
     if not iso:
         return "—"
     try:
-        d = datetime.fromisoformat(iso.replace("Z", "+00:00"))
+        raw = str(iso).strip()
+        if len(raw) >= 5 and raw[-5] in "+-" and raw[-3] != ":":
+            raw = raw[:-2] + ":" + raw[-2:]
+        d = datetime.fromisoformat(raw.replace("Z", "+00:00"))
     except Exception:
         return "—"
-    now = datetime.now(timezone.utc)
+    d = _to_local(d)
+    now = _now_local()
     if d.date() == now.date():
         return d.strftime("%H:%M")
     return d.strftime("%d %b")
+
+
+def _venue_open(now: datetime, tz_name: str, sessions: list[tuple[str, str]] | None, special: str | None = None) -> tuple[bool, str]:
+    tz = ZoneInfo(tz_name)
+    local = now.astimezone(tz)
+    clock = local.strftime("%H:%M")
+    if special == "gold":
+        # Sun 18:00 ET – Fri 17:00 ET, daily break 17:00–18:00 ET
+        wd, mins = local.weekday(), local.hour * 60 + local.minute  # Mon=0
+        # Convert to Sun=0 for the same rules as the site
+        wd_sun = (wd + 1) % 7
+        if wd_sun == 6:
+            return False, clock
+        if wd_sun == 0:
+            return mins >= 18 * 60, clock
+        if wd_sun == 5:
+            return mins < 17 * 60, clock
+        return mins < 17 * 60 or mins >= 18 * 60, clock
+    if local.weekday() >= 5:
+        return False, clock
+    mins = local.hour * 60 + local.minute
+    for a, b in sessions or []:
+        ah, am = map(int, a.split(":"))
+        bh, bm = map(int, b.split(":"))
+        if ah * 60 + am <= mins < bh * 60 + bm:
+            return True, clock
+    return False, clock
+
+
+_MARKET_VENUES = [
+    ("NY", "America/New_York", [("09:30", "16:00")], None),
+    ("London", "Europe/London", [("08:00", "16:30")], None),
+    ("Tokyo", "Asia/Tokyo", [("09:00", "11:30"), ("12:30", "15:00")], None),
+    ("HK", "Asia/Hong_Kong", [("09:30", "12:00"), ("13:00", "16:00")], None),
+    ("SET", "Asia/Bangkok", [("10:00", "12:30"), ("14:00", "16:30")], None),
+    ("Gold", "America/New_York", None, "gold"),
+]
+
+
+def _hours_line(now: datetime | None = None) -> str:
+    now = now or datetime.now(timezone.utc)
+    bits = []
+    for name, tz, sessions, special in _MARKET_VENUES:
+        open_, clock = _venue_open(now, tz, sessions, special)
+        st = "OPEN" if open_ else "CLOSED"
+        color = "#8fd68c" if open_ else "#5c5c5c"
+        bits.append(f"[#e2b07a]{name}[/] {clock}  [{color}]{st}[/]")
+    return "   ".join(bits)
 
 
 def _style_chg(v: float | None) -> str:
@@ -76,8 +169,9 @@ def _style_chg(v: float | None) -> str:
 
 class Clock(Static):
     def tick(self) -> None:
-        now = datetime.now(timezone.utc)
-        self.update(f"DATA SNAPSHOT  ·  {now.strftime('%d %b %Y  ·  %H:%M:%S')} GMT")
+        now = _now_local()
+        abbr = _tz_abbrev(now)
+        self.update(f"DATA SNAPSHOT  ·  {now.strftime('%d %b %Y  ·  %H:%M:%S')} {abbr}")
 
 
 class QuoteTable(DataTable):
@@ -131,6 +225,7 @@ class MarketTerminal(App):
             yield Input(placeholder="TICKER GP   Enter ·  Esc returns to the BTC forecast", id="cmd")
             yield Clock(id="snapshot")
         yield Static("  Global Markets   QuickTake   Markets   News   Research   Analytics   Portfolios", id="menubar")
+        yield Static(id="hours")
         with Grid(id="board"):
             with Vertical(id="indices", classes="panel"):
                 yield Static("[b]▌ GLOBAL EQUITIES[/b]  [#e2b07a]| MAJOR INDICES[/]", classes="ptitle", markup=True)
@@ -154,7 +249,7 @@ class MarketTerminal(App):
                 yield Static("[b]▌ LATEST GLOBAL NEWS[/b]  [#e2b07a]& MARKET IMPACT[/]", classes="ptitle", markup=True)
                 yield Static(id="news-list", expand=True)
         yield Static(
-            "Not investment advice. Public data only; some figures may be delayed or missing.  q to quit.",
+            f"Not investment advice. Public data only; some figures may be delayed or missing.  Times in {_tz_abbrev()} · stored as UTC.  q to quit.",
             id="footer",
         )
 
@@ -163,11 +258,18 @@ class MarketTerminal(App):
         self._paint_news()
         self._paint_map()
         self._paint_chart()
-        self.set_interval(1, self.query_one(Clock).tick)
+        self.set_interval(1, self._tick_clock)
         self.set_interval(5, self.refresh_crypto)
         self.set_interval(30, self.refresh_quotes)
         self.set_interval(120, self.refresh_news)
+        self._tick_clock()
+
+    def _tick_clock(self) -> None:
         self.query_one(Clock).tick()
+        try:
+            self.query_one("#hours", Static).update(_hours_line())
+        except Exception:
+            pass
 
     def _paint_quotes(self) -> None:
         self.query_one("#tbl-indices", QuoteTable).fill((self.quotes or {}).get("indices"))

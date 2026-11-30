@@ -18,7 +18,7 @@ Screen {
 }
 
 #snapshot {
-    width: 42;
+    width: 50;
     color: #e2b07a;
     content-align: right middle;
     padding: 0 1;
@@ -29,6 +29,13 @@ Screen {
     background: #6e1a1e;
     color: #f3f3f3;
     padding: 0 1;
+}
+
+#hours {
+    height: 1;
+    color: #8a8a8a;
+    padding: 0 1;
+    background: #050505;
 }
 
 #board {

@@ -21,7 +21,15 @@
         </form>
         <button type="submit" form="cmd-form" id="go" title="Run command">GO</button>
       </div>
-      <div class="snapshot">DATA SNAPSHOT &nbsp;·&nbsp; <span id="clock">—</span> GMT</div>
+      <div class="snapshot">
+        DATA SNAPSHOT &nbsp;·&nbsp; <span id="clock">—</span>
+        <span id="clock-zone" class="zone-lab"></span>
+        <span class="tz-toggle" id="tz-toggle" role="group" aria-label="Time zone">
+          <button type="button" data-tz="local" title="Browser time zone">LOCAL</button>
+          <button type="button" data-tz="bkk" title="Asia/Bangkok, ICT (UTC+7)">BKK</button>
+          <button type="button" data-tz="utc" title="Coordinated Universal Time">UTC</button>
+        </span>
+      </div>
     </header>
 
     <nav class="menubar" aria-label="Main">
@@ -36,6 +44,8 @@
       <span class="menu-spacer"></span>
       <button class="menu-item" id="btn-refresh" title="Reload cached data">Options</button>
     </nav>
+
+    <div class="hours-strip" id="hours-strip" aria-label="Market hours"></div>
 
     <main class="board" id="board">
       <section class="panel" id="indices">
@@ -137,7 +147,7 @@
         <span id="data-asof">data as of —</span>
         · <span id="crypto-asof">crypto —</span>
         · <a href="https://github.com/piyaster11/market-terminal">source</a>
-        · times in GMT, with a Bangkok (UTC+7) stamp in the data files
+        · <span id="tz-note">times in BKK · ICT (UTC+7)</span> · stored as UTC
       </div>
     </footer>
   </div>
