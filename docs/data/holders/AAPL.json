@@ -7,8 +7,8 @@
   "shares_outstanding": 14532182000,
   "shares_outstanding_date": "2026-10-23",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-11-30T01:16:48Z",
-  "asof_bangkok": "2026-11-30T08:16:48+07:00",
+  "asof": "2026-12-01T00:08:58Z",
+  "asof_bangkok": "2026-12-01T07:08:58+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -66,14 +66,14 @@
     },
     {
       "name": "Khan Sabih",
-      "position": 1152551.0,
-      "latest_chg": 47024.0,
-      "file_dt": "2026-10-05",
-      "tx_dt": "2026-10-01",
+      "position": 1042551.0,
+      "latest_chg": -110000.0,
+      "file_dt": "2026-11-30",
+      "tx_dt": "2026-11-25",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, COO",
-      "pct": 0.007931025086253393
+      "pct": 0.007174084387327382
     },
     {
       "name": "Adams Katherine L.",
@@ -154,6 +154,34 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-11-27",
+      "filed": "2026-11-30",
+      "insider": "Khan Sabih",
+      "role": "Officer, COO",
+      "code": "S",
+      "side": "Sell",
+      "shares": 55000.0,
+      "price": 356.26,
+      "value": 19594300.0,
+      "held_after": 1010919.0,
+      "security": "Common Stock",
+      "accession": "0001140361-26-046128"
+    },
+    {
+      "date": "2026-11-25",
+      "filed": "2026-11-30",
+      "insider": "Khan Sabih",
+      "role": "Officer, COO",
+      "code": "S",
+      "side": "Sell",
+      "shares": 55000.0,
+      "price": 349.38,
+      "value": 19215900.0,
+      "held_after": 1065919.0,
+      "security": "Common Stock",
+      "accession": "0001140361-26-046128"
+    },
     {
       "date": "2026-11-24",
       "filed": "2026-11-25",
@@ -1861,26 +1889,12 @@
       "held_after": 226283.0,
       "security": "Common Stock",
       "accession": "0001462356-25-000010"
-    },
-    {
-      "date": "2025-08-28",
-      "filed": "2025-08-29",
-      "insider": "LEVINSON ARTHUR D",
-      "role": "Director",
-      "code": "S",
-      "side": "Sell",
-      "shares": 90000.0,
-      "price": 232.07,
-      "value": 20886300.0,
-      "held_after": 4069576.0,
-      "security": "Common Stock",
-      "accession": "0001214128-25-000005"
     }
   ],
   "summary": {
     "insider_count": 10,
-    "insider_shares": 8471482.0,
-    "insider_pct": 0.058294631872901126,
+    "insider_shares": 8361482.0,
+    "insider_pct": 0.057537691173975114,
     "institutional_13g_count": 3,
     "institutional_13g_shares": 3048441972.0,
     "institutional_13g_pct": 20.97717997200971,
