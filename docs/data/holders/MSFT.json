@@ -7,8 +7,8 @@
   "shares_outstanding": 7426194552,
   "shares_outstanding_date": "2026-10-22",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-01T00:09:22Z",
-  "asof_bangkok": "2026-12-01T07:09:22+07:00",
+  "asof": "2026-12-02T09:08:02Z",
+  "asof_bangkok": "2026-12-02T16:08:02+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -100,14 +100,14 @@
     },
     {
       "name": "Jolla Alice L.",
-      "position": 81119.1096,
-      "latest_chg": -122.773,
-      "file_dt": "2026-09-15",
-      "tx_dt": "2026-09-15",
+      "position": 80676.7146,
+      "latest_chg": -442.395,
+      "file_dt": "2026-12-01",
+      "tx_dt": "2026-11-30",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, Chief Accounting Officer",
-      "pct": 0.001092337522697318
+      "pct": 0.0010863802992916796
     },
     {
       "name": "Numoto Takeshi",
@@ -122,14 +122,14 @@
     },
     {
       "name": "Coleman Amy",
-      "position": 50836.4151,
-      "latest_chg": -89.044,
-      "file_dt": "2026-11-16",
-      "tx_dt": "2026-11-16",
+      "position": 50387.1581,
+      "latest_chg": -449.257,
+      "file_dt": "2026-12-01",
+      "tx_dt": "2026-11-30",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, EVP, Chief Human Resources Off",
-      "pct": 0.0006845553903016033
+      "pct": 0.0006785057642535084
     },
     {
       "name": "SCHARF CHARLES W",
@@ -254,6 +254,34 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-11-30",
+      "filed": "2026-12-01",
+      "insider": "Jolla Alice L.",
+      "role": "Officer, Chief Accounting Officer",
+      "code": "F",
+      "side": "Tax",
+      "shares": 442.395,
+      "price": 492.85,
+      "value": 218034.37575,
+      "held_after": 80676.7146,
+      "security": "Common Stock",
+      "accession": "0000789019-26-000240"
+    },
+    {
+      "date": "2026-11-30",
+      "filed": "2026-12-01",
+      "insider": "Coleman Amy",
+      "role": "Officer, EVP, Chief Human Resources Off",
+      "code": "F",
+      "side": "Tax",
+      "shares": 449.257,
+      "price": 492.85,
+      "value": 221416.31245000003,
+      "held_after": 50387.1581,
+      "security": "Common Stock",
+      "accession": "0000789019-26-000239"
+    },
     {
       "date": "2026-11-16",
       "filed": "2026-11-16",
@@ -1037,26 +1065,12 @@
       "held_after": 45041.0,
       "security": "Common Stock",
       "accession": "0000789019-26-000104"
-    },
-    {
-      "date": "2026-06-05",
-      "filed": "2026-06-09",
-      "insider": "List Teri",
-      "role": "Director",
-      "code": "A",
-      "side": "Award",
-      "shares": 149.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 149.0,
-      "security": "Common Stock",
-      "accession": "0000789019-26-000102"
     }
   ],
   "summary": {
     "insider_count": 20,
-    "insider_shares": 2596177.661,
-    "insider_pct": 0.03495973129738172,
+    "insider_shares": 2595286.009,
+    "insider_pct": 0.034947724447927986,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 1096008468.0,
     "institutional_13g_pct": 14.7586823954784,
