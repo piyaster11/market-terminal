@@ -7,8 +7,8 @@
   "shares_outstanding": 10813138306,
   "shares_outstanding_date": "2026-10-21",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-03T13:36:48Z",
-  "asof_bangkok": "2026-12-03T20:36:48+07:00",
+  "asof": "2026-12-04T19:48:51Z",
+  "asof_bangkok": "2026-12-05T02:48:51+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -55,14 +55,14 @@
     },
     {
       "name": "Herrington Douglas J",
-      "position": 495444.348,
-      "latest_chg": 9543.0,
-      "file_dt": "2026-11-24",
-      "tx_dt": "2026-11-21",
+      "position": 494444.348,
+      "latest_chg": -1000.0,
+      "file_dt": "2026-12-03",
+      "tx_dt": "2026-12-01",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, CEO Worldwide Amazon Stores",
-      "pct": 0.004581873772252478
+      "pct": 0.004572625763286894
     },
     {
       "name": "Reynolds Shelley",
@@ -209,6 +209,20 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-01",
+      "filed": "2026-12-03",
+      "insider": "Herrington Douglas J",
+      "role": "Officer, CEO Worldwide Amazon Stores",
+      "code": "S",
+      "side": "Sell",
+      "shares": 1000.0,
+      "price": 254.52,
+      "value": 254520.0,
+      "held_after": 487835.0,
+      "security": "Common Stock, par value $.01 per share",
+      "accession": "0001018724-26-000060"
+    },
     {
       "date": "2026-11-24",
       "filed": "2026-11-24",
@@ -2994,26 +3008,12 @@
       "held_after": 522461.0,
       "security": "Common Stock, par value $.01 per share",
       "accession": "0001936006-26-000006"
-    },
-    {
-      "date": "2026-02-23",
-      "filed": "2026-02-24",
-      "insider": "Herrington Douglas J",
-      "role": "Officer, CEO Worldwide Amazon Stores",
-      "code": "S",
-      "side": "Sell",
-      "shares": 100.0,
-      "price": 208.25,
-      "value": 20825.0,
-      "held_after": 522361.0,
-      "security": "Common Stock, par value $.01 per share",
-      "accession": "0001936006-26-000006"
     }
   ],
   "summary": {
     "insider_count": 15,
-    "insider_shares": 3401954.581,
-    "insider_pct": 0.0314613064656014,
+    "insider_shares": 3400954.581,
+    "insider_pct": 0.03145205845663582,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 1357868324.0,
     "institutional_13g_pct": 12.557578434436053,

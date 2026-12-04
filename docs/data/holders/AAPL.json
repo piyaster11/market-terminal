@@ -7,8 +7,8 @@
   "shares_outstanding": 14532182000,
   "shares_outstanding_date": "2026-10-23",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-03T13:34:40Z",
-  "asof_bangkok": "2026-12-03T20:34:40+07:00",
+  "asof": "2026-12-04T19:46:56Z",
+  "asof_bangkok": "2026-12-05T02:46:56+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -121,14 +121,14 @@
     },
     {
       "name": "Newstead Jennifer",
-      "position": 22802.0,
+      "position": 20404.0,
       "latest_chg": -2398.0,
-      "file_dt": "2026-11-25",
-      "tx_dt": "2026-11-24",
+      "file_dt": "2026-12-03",
+      "tx_dt": "2026-12-01",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, SVP, GC and Government Affairs",
-      "pct": 0.00015690692560828097
+      "pct": 0.00014040561837169396
     },
     {
       "name": "Parekh Kevan",
@@ -154,6 +154,20 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-01",
+      "filed": "2026-12-03",
+      "insider": "Newstead Jennifer",
+      "role": "Officer, SVP, GC and Government Affairs",
+      "code": "S",
+      "side": "Sell",
+      "shares": 2398.0,
+      "price": 350.93,
+      "value": 841530.14,
+      "held_after": 20404.0,
+      "security": "Common Stock",
+      "accession": "0001140361-26-046868"
+    },
     {
       "date": "2026-11-27",
       "filed": "2026-11-30",
@@ -1893,8 +1907,8 @@
   ],
   "summary": {
     "insider_count": 10,
-    "insider_shares": 8361482.0,
-    "insider_pct": 0.057537691173975114,
+    "insider_shares": 8359084.0,
+    "insider_pct": 0.05752118986673853,
     "institutional_13g_count": 3,
     "institutional_13g_shares": 3048441972.0,
     "institutional_13g_pct": 20.97717997200971,
