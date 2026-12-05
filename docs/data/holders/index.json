@@ -1,6 +1,6 @@
 {
-  "asof": "2026-12-04T19:44:04Z",
-  "asof_bangkok": "2026-12-05T02:44:04+07:00",
+  "asof": "2026-12-05T19:16:31Z",
+  "asof_bangkok": "2026-12-06T02:16:31+07:00",
   "tickers": [
     {
       "ticker": "NVDA",
@@ -111,6 +111,6 @@
       "shares_outstanding": 264756000
     }
   ],
-  "requests_ok": 2437,
+  "requests_ok": 2438,
   "requests_fail": 0
 }

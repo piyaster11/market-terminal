@@ -7,8 +7,8 @@
   "shares_outstanding": 24100000000,
   "shares_outstanding_date": "2026-08-21",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-04T19:44:47Z",
-  "asof_bangkok": "2026-12-05T02:44:47+07:00",
+  "asof": "2026-12-05T19:17:03Z",
+  "asof_bangkok": "2026-12-06T02:17:03+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -35,14 +35,14 @@
     },
     {
       "name": "COXE TENCH",
-      "position": 28081218.0,
+      "position": 27581218.0,
       "latest_chg": -500000.0,
-      "file_dt": "2026-11-06",
-      "tx_dt": "2026-11-04",
+      "file_dt": "2026-12-04",
+      "tx_dt": "2026-12-02",
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.11651957676348547
+      "pct": 0.11444488796680498
     },
     {
       "name": "STEVENS MARK A",
@@ -211,6 +211,20 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-02",
+      "filed": "2026-12-04",
+      "insider": "COXE TENCH",
+      "role": "Director",
+      "code": "G",
+      "side": "Gift",
+      "shares": 500000.0,
+      "price": 0.0,
+      "value": 0.0,
+      "held_after": 22671360.0,
+      "security": "Common",
+      "accession": "0001197647-26-000015"
+    },
     {
       "date": "2026-11-19",
       "filed": "2026-11-23",
@@ -2996,26 +3010,12 @@
       "held_after": 31421011.0,
       "security": "Common Stock",
       "accession": "0001197649-25-000061"
-    },
-    {
-      "date": "2025-12-17",
-      "filed": "2025-12-19",
-      "insider": "Kress Colette",
-      "role": "Officer, EVP & Chief Financial Officer",
-      "code": "G",
-      "side": "Gift",
-      "shares": 113182.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 902052.0,
-      "security": "Common",
-      "accession": "0001588670-25-000017"
     }
   ],
   "summary": {
     "insider_count": 17,
-    "insider_shares": 887430125.0,
-    "insider_pct": 3.682282676348548,
+    "insider_shares": 886930125.0,
+    "insider_pct": 3.680207987551867,
     "institutional_13g_count": 1,
     "institutional_13g_shares": 1777408252.0,
     "institutional_13g_pct": 7.375137975103735,

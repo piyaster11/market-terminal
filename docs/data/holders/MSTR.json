@@ -7,8 +7,8 @@
   "shares_outstanding": 362441000,
   "shares_outstanding_date": "2026-09-30",
   "shares_outstanding_source": "SEC EDGAR companyfacts us-gaap:WeightedAverageNumberOfSharesOutstandingBasic (period average)",
-  "asof": "2026-12-04T19:50:12Z",
-  "asof_bangkok": "2026-12-05T02:50:12+07:00",
+  "asof": "2026-12-05T19:24:33Z",
+  "asof_bangkok": "2026-12-06T02:24:33+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -22,6 +22,16 @@
       "type": "institutional",
       "role": "5%+ institutional (SC 13G)",
       "reported_pct": 10.1
+    },
+    {
+      "name": "JANE STREET GROUP, LLC",
+      "position": 21328389.9,
+      "pct": 5.3,
+      "latest_chg": 8263728.499999998,
+      "file_dt": "2026-12-04",
+      "source": "SCHEDULE 13G",
+      "type": "institutional",
+      "role": "5%+ institutional (SC 13G)"
     },
     {
       "name": "Vanguard Capital Management",
@@ -43,16 +53,6 @@
       "type": "institutional",
       "role": "5%+ institutional (SC 13G)",
       "reported_pct": 5.8
-    },
-    {
-      "name": "JANE STREET GROUP, LLC",
-      "position": 13064661.4,
-      "pct": 4.0,
-      "latest_chg": -6436759.1,
-      "file_dt": "2026-05-11",
-      "source": "SCHEDULE 13G/A",
-      "type": "institutional",
-      "role": "5%+ institutional (SC 13G)"
     },
     {
       "name": "Capital Ventures International",
@@ -3026,8 +3026,8 @@
     "insider_shares": 625064.0,
     "insider_pct": 0.17245951754906316,
     "institutional_13g_count": 6,
-    "institutional_13g_shares": 100180457.4,
-    "institutional_13g_pct": 27.640486975811235,
+    "institutional_13g_shares": 108444185.9,
+    "institutional_13g_pct": 29.92050731015531,
     "other_13d_count": 1,
     "other_13d_shares": 8373599.0,
     "other_13d_pct": 2.31033437166325,
