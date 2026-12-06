@@ -1,6 +1,6 @@
 {
-  "asof": "2026-12-06T19:16:45Z",
-  "asof_bangkok": "2026-12-07T02:16:45+07:00",
+  "asof": "2026-12-06T19:17:38Z",
+  "asof_bangkok": "2026-12-07T02:17:38+07:00",
   "tickers": [
     {
       "ticker": "NVDA",
@@ -9,8 +9,7 @@
       "cik": "0001045810",
       "holders": 18,
       "transactions": 200,
-      "shares_outstanding": 24100000000,
-      "kept_cache": true
+      "shares_outstanding": 24100000000
     },
     {
       "ticker": "TSLA",
@@ -19,8 +18,7 @@
       "cik": "0001318605",
       "holders": 12,
       "transactions": 200,
-      "shares_outstanding": 3952757946,
-      "kept_cache": true
+      "shares_outstanding": 3952757946
     },
     {
       "ticker": "PLTR",
@@ -29,8 +27,7 @@
       "cik": "0001321655",
       "holders": 13,
       "transactions": 200,
-      "shares_outstanding": 2409153000,
-      "kept_cache": true
+      "shares_outstanding": 2409153000
     },
     {
       "ticker": "AMD",
@@ -39,8 +36,7 @@
       "cik": "0000002488",
       "holders": 13,
       "transactions": 200,
-      "shares_outstanding": 1640087251,
-      "kept_cache": true
+      "shares_outstanding": 1640087251
     },
     {
       "ticker": "AAPL",
@@ -49,8 +45,7 @@
       "cik": "0000320193",
       "holders": 13,
       "transactions": 125,
-      "shares_outstanding": 14532182000,
-      "kept_cache": true
+      "shares_outstanding": 14532182000
     },
     {
       "ticker": "MSFT",
@@ -59,8 +54,7 @@
       "cik": "0000789019",
       "holders": 22,
       "transactions": 58,
-      "shares_outstanding": 7426194552,
-      "kept_cache": true
+      "shares_outstanding": 7426194552
     },
     {
       "ticker": "META",
@@ -69,8 +63,7 @@
       "cik": "0001326801",
       "holders": 17,
       "transactions": 200,
-      "shares_outstanding": 2543000000,
-      "kept_cache": true
+      "shares_outstanding": 2543000000
     },
     {
       "ticker": "GOOGL",
@@ -79,8 +72,7 @@
       "cik": "0001652044",
       "holders": 16,
       "transactions": 200,
-      "shares_outstanding": 12294000000,
-      "kept_cache": true
+      "shares_outstanding": 12294000000
     },
     {
       "ticker": "AMZN",
@@ -89,8 +81,7 @@
       "cik": "0001018724",
       "holders": 18,
       "transactions": 200,
-      "shares_outstanding": 10813138306,
-      "kept_cache": true
+      "shares_outstanding": 10813138306
     },
     {
       "ticker": "AVGO",
@@ -99,8 +90,7 @@
       "cik": "0001730168",
       "holders": 14,
       "transactions": 200,
-      "shares_outstanding": 4773629865,
-      "kept_cache": true
+      "shares_outstanding": 4773629865
     },
     {
       "ticker": "MSTR",
@@ -109,8 +99,7 @@
       "cik": "0001050446",
       "holders": 19,
       "transactions": 200,
-      "shares_outstanding": 362441000,
-      "kept_cache": true
+      "shares_outstanding": 362441000
     },
     {
       "ticker": "COIN",
@@ -119,10 +108,9 @@
       "cik": "0001679788",
       "holders": 19,
       "transactions": 200,
-      "shares_outstanding": 264756000,
-      "kept_cache": true
+      "shares_outstanding": 264756000
     }
   ],
-  "requests_ok": 0,
-  "requests_fail": 0
+  "requests_ok": 2437,
+  "requests_fail": 1
 }

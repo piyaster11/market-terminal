@@ -7,8 +7,8 @@
   "shares_outstanding": 4773629865,
   "shares_outstanding_date": "2026-08-28",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-05T19:23:11Z",
-  "asof_bangkok": "2026-12-06T02:23:11+07:00",
+  "asof": "2026-12-06T19:22:58Z",
+  "asof_bangkok": "2026-12-07T02:22:58+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
