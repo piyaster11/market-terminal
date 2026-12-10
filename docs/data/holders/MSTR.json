@@ -7,8 +7,8 @@
   "shares_outstanding": 362441000,
   "shares_outstanding_date": "2026-09-30",
   "shares_outstanding_source": "SEC EDGAR companyfacts us-gaap:WeightedAverageNumberOfSharesOutstandingBasic (period average)",
-  "asof": "2026-12-08T22:32:07Z",
-  "asof_bangkok": "2026-12-09T05:32:07+07:00",
+  "asof": "2026-12-10T01:38:39Z",
+  "asof_bangkok": "2026-12-10T08:38:39+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -197,6 +197,17 @@
       "pct": 0.0012945555276582948
     },
     {
+      "name": "Chow Thomas C.",
+      "position": 2148.0,
+      "latest_chg": 2037.0,
+      "file_dt": "2026-12-09",
+      "tx_dt": "2026-12-07",
+      "source": "Form 4",
+      "type": "insider",
+      "role": "Officer, EVP & General Counsel",
+      "pct": 0.0005926481827387078
+    },
+    {
       "name": "BROOKS BRIAN P",
       "position": 1092.0,
       "latest_chg": 406.0,
@@ -206,20 +217,51 @@
       "type": "insider",
       "role": "Director",
       "pct": 0.00030129041692303024
-    },
-    {
-      "name": "Chow Thomas C.",
-      "position": 111.0,
-      "latest_chg": -106.0,
-      "file_dt": "2026-09-08",
-      "tx_dt": "2026-09-04",
-      "source": "Form 4",
-      "type": "insider",
-      "role": "Officer, EVP & General Counsel",
-      "pct": 3.0625674247670654e-05
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-08",
+      "filed": "2026-12-09",
+      "insider": "Chow Thomas C.",
+      "role": "Officer, EVP & General Counsel",
+      "code": "S",
+      "side": "Sell",
+      "shares": 89.0,
+      "price": 64.99,
+      "value": 5784.11,
+      "held_after": 2854.0,
+      "security": "Class A Common Stock",
+      "accession": "0001193125-26-492054"
+    },
+    {
+      "date": "2026-12-08",
+      "filed": "2026-12-09",
+      "insider": "Chow Thomas C.",
+      "role": "Officer, EVP & General Counsel",
+      "code": "S",
+      "side": "Sell",
+      "shares": 817.0,
+      "price": 63.566,
+      "value": 51933.422,
+      "held_after": 2037.0,
+      "security": "Class A Common Stock",
+      "accession": "0001193125-26-492054"
+    },
+    {
+      "date": "2026-12-07",
+      "filed": "2026-12-09",
+      "insider": "Chow Thomas C.",
+      "role": "Officer, EVP & General Counsel",
+      "code": "M",
+      "side": "Exercise",
+      "shares": 2943.0,
+      "price": 65.07,
+      "value": 191501.00999999998,
+      "held_after": 2943.0,
+      "security": "Class A Common Stock",
+      "accession": "0001193125-26-492054"
+    },
     {
       "date": "2026-11-04",
       "filed": "2026-11-06",
@@ -2977,54 +3019,12 @@
       "held_after": 10893.0,
       "security": "Class A Common Stock",
       "accession": "0001193125-26-124639"
-    },
-    {
-      "date": "2026-03-23",
-      "filed": "2026-03-25",
-      "insider": "Kang Andrew",
-      "role": "Officer, EVP & CFO",
-      "code": "M",
-      "side": "Exercise",
-      "shares": 5330.0,
-      "price": null,
-      "value": null,
-      "held_after": 29145.0,
-      "security": "Class A Common Stock",
-      "accession": "0001193125-26-124638"
-    },
-    {
-      "date": "2026-03-23",
-      "filed": "2026-03-25",
-      "insider": "Le Phong",
-      "role": "Director, Officer, President & CEO",
-      "code": "M",
-      "side": "Exercise",
-      "shares": 7320.0,
-      "price": null,
-      "value": null,
-      "held_after": 26222.0,
-      "security": "Class A Common Stock",
-      "accession": "0001193125-26-124637"
-    },
-    {
-      "date": "2026-03-19",
-      "filed": "2026-03-23",
-      "insider": "Le Phong",
-      "role": "Director, Officer, President & CEO",
-      "code": "P",
-      "side": "Buy",
-      "shares": 2509.0,
-      "price": 99.62,
-      "value": 249946.58000000002,
-      "held_after": 8009.0,
-      "security": "Series A Perpetual Stretch Preferred Stock",
-      "accession": "0001193125-26-119680"
     }
   ],
   "summary": {
     "insider_count": 12,
-    "insider_shares": 625064.0,
-    "insider_pct": 0.17245951754906316,
+    "insider_shares": 627101.0,
+    "insider_pct": 0.17302154005755419,
     "institutional_13g_count": 6,
     "institutional_13g_shares": 108444185.9,
     "institutional_13g_pct": 29.92050731015531,

@@ -7,8 +7,8 @@
   "shares_outstanding": 3952757946,
   "shares_outstanding_date": "2026-10-15",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-08T22:27:17Z",
-  "asof_bangkok": "2026-12-09T05:27:17+07:00",
+  "asof": "2026-12-10T01:33:20Z",
+  "asof_bangkok": "2026-12-10T08:33:20+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -78,14 +78,14 @@
     },
     {
       "name": "Taneja Vaibhav",
-      "position": 136972.25,
-      "latest_chg": 3933.25,
-      "file_dt": "2026-09-09",
-      "tx_dt": "2026-09-05",
+      "position": 140612.75,
+      "latest_chg": 3640.5,
+      "file_dt": "2026-12-08",
+      "tx_dt": "2026-12-05",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, Chief Financial Officer",
-      "pct": 0.003465232424328166
+      "pct": 0.0035573326755890355
     },
     {
       "name": "DENHOLM ROBYN M",
@@ -121,17 +121,6 @@
       "pct": 0.0012244362205122488
     },
     {
-      "name": "Baglino Andrew D",
-      "position": 31230.0,
-      "latest_chg": 0.0,
-      "file_dt": "2024-04-03",
-      "tx_dt": "2024-04-01",
-      "source": "Form 4",
-      "type": "insider",
-      "role": "Officer, SVP Powertrain and Energy Eng.",
-      "pct": 0.0007900812654517146
-    },
-    {
       "name": "Gebbia Joseph",
       "position": 4111.0,
       "latest_chg": 4000.0,
@@ -144,6 +133,34 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-07",
+      "filed": "2026-12-08",
+      "insider": "Taneja Vaibhav",
+      "role": "Officer, Chief Financial Officer",
+      "code": "S",
+      "side": "Sell",
+      "shares": 2897.5,
+      "price": 364.722,
+      "value": 1056781.9949999999,
+      "held_after": 29612.75,
+      "security": "Common Stock",
+      "accession": "0001104659-26-135696"
+    },
+    {
+      "date": "2026-12-05",
+      "filed": "2026-12-08",
+      "insider": "Taneja Vaibhav",
+      "role": "Officer, Chief Financial Officer",
+      "code": "M",
+      "side": "Exercise",
+      "shares": 6538.0,
+      "price": 0.0,
+      "value": 0.0,
+      "held_after": 32510.25,
+      "security": "Common Stock",
+      "accession": "0001104659-26-135696"
+    },
     {
       "date": "2026-09-08",
       "filed": "2026-09-09",
@@ -2915,40 +2932,12 @@
       "held_after": 191900.0,
       "security": "Common Stock",
       "accession": "0001104659-25-043625"
-    },
-    {
-      "date": "2025-04-29",
-      "filed": "2025-05-01",
-      "insider": "DENHOLM ROBYN M",
-      "role": "Director",
-      "code": "S",
-      "side": "Sell",
-      "shares": 6796.0,
-      "price": 282.484,
-      "value": 1919761.264,
-      "held_after": 185104.0,
-      "security": "Common Stock",
-      "accession": "0001104659-25-043625"
-    },
-    {
-      "date": "2025-04-29",
-      "filed": "2025-05-01",
-      "insider": "DENHOLM ROBYN M",
-      "role": "Director",
-      "code": "S",
-      "side": "Sell",
-      "shares": 6913.0,
-      "price": 283.567,
-      "value": 1960298.671,
-      "held_after": 178191.0,
-      "security": "Common Stock",
-      "accession": "0001104659-25-043625"
     }
   ],
   "summary": {
-    "insider_count": 9,
-    "insider_shares": 3339385.0,
-    "insider_pct": 0.08448240559175388,
+    "insider_count": 8,
+    "insider_shares": 3311795.5,
+    "insider_pct": 0.08378442457756305,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 407145254.0,
     "institutional_13g_pct": 10.300282981203322,

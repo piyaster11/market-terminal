@@ -4,11 +4,11 @@
   "cik": "0001045810",
   "cusip": "67066G104",
   "exchange": "Nasdaq",
-  "shares_outstanding": 24100000000,
-  "shares_outstanding_date": "2026-08-21",
+  "shares_outstanding": 24000000000,
+  "shares_outstanding_date": "2026-12-07",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-08T22:26:41Z",
-  "asof_bangkok": "2026-12-09T05:26:41+07:00",
+  "asof": "2026-12-10T01:32:44Z",
+  "asof_bangkok": "2026-12-10T08:32:44+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -31,7 +31,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director, Officer, President and CEO",
-      "pct": 3.3673077178423236
+      "pct": 3.381338166666667
     },
     {
       "name": "COXE TENCH",
@@ -42,7 +42,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.11444488796680498
+      "pct": 0.11492174166666666
     },
     {
       "name": "STEVENS MARK A",
@@ -53,7 +53,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.11424436929460581
+      "pct": 0.1147203875
     },
     {
       "name": "JONES HARVEY C",
@@ -64,7 +64,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.029065966804979256
+      "pct": 0.029187075
     },
     {
       "name": "Kress Colette",
@@ -75,7 +75,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, EVP & Chief Financial Officer",
-      "pct": 0.01981631950207469
+      "pct": 0.0198988875
     },
     {
       "name": "Teter Timothy S.",
@@ -86,7 +86,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, EVP, General Counsel and Sec",
-      "pct": 0.01214065560165975
+      "pct": 0.012191241666666667
     },
     {
       "name": "SEAWELL A BROOKE",
@@ -97,7 +97,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.010405883817427386
+      "pct": 0.010449241666666666
     },
     {
       "name": "Shoquist Debora",
@@ -108,7 +108,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, EVP, Operations",
-      "pct": 0.007930912863070539
+      "pct": 0.007963958333333333
     },
     {
       "name": "HUDSON DAWN E",
@@ -119,7 +119,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.0015356763485477177
+      "pct": 0.001542075
     },
     {
       "name": "Robertson Donald F Jr",
@@ -130,7 +130,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, Principal Accounting Officer",
-      "pct": 0.001398838174273859
+      "pct": 0.0014046666666666667
     },
     {
       "name": "Neal Stephen C",
@@ -141,7 +141,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.000707792531120332
+      "pct": 0.0007107416666666666
     },
     {
       "name": "Parker Nicholas P.",
@@ -152,7 +152,7 @@
       "source": "4/A",
       "type": "insider",
       "role": "Officer, EVP, Worldwide Field Ops",
-      "pct": 0.0006656348547717842
+      "pct": 0.0006684083333333334
     },
     {
       "name": "GAWEL SCOTT",
@@ -163,7 +163,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, Principal Accounting Officer",
-      "pct": 0.00023475933609958506
+      "pct": 0.0002357375
     },
     {
       "name": "Shah Aarti S.",
@@ -174,7 +174,7 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.00015443153526970954
+      "pct": 0.000155075
     },
     {
       "name": "LORA MELISSA",
@@ -185,18 +185,18 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 6.999170124481328e-05
+      "pct": 7.028333333333334e-05
     },
     {
       "name": "Dabiri John",
-      "position": 15374.0,
-      "latest_chg": 1211.0,
-      "file_dt": "2026-06-29",
-      "tx_dt": "2026-06-25",
+      "position": 14935.0,
+      "latest_chg": -439.0,
+      "file_dt": "2026-12-09",
+      "tx_dt": "2026-12-07",
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 6.379253112033195e-05
+      "pct": 6.222916666666668e-05
     },
     {
       "name": "NORA JOHNSON SUZANNE M",
@@ -207,10 +207,24 @@
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 2.0356846473029046e-05
+      "pct": 2.0441666666666664e-05
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-07",
+      "filed": "2026-12-09",
+      "insider": "Dabiri John",
+      "role": "Director",
+      "code": "S",
+      "side": "Sell",
+      "shares": 439.0,
+      "price": 129.72,
+      "value": 56947.08,
+      "held_after": 14935.0,
+      "security": "Common",
+      "accession": "0001818224-26-000008"
+    },
     {
       "date": "2026-12-02",
       "filed": "2026-12-04",
@@ -2942,83 +2956,27 @@
       "accession": "0001199039-25-000015"
     },
     {
-      "date": "2025-12-18",
+      "date": "2025-12-17",
       "filed": "2025-12-19",
-      "insider": "HUANG JEN HSUN",
-      "role": "Director, Officer, President and CEO",
-      "code": "J",
-      "side": "Other",
-      "shares": 39850418.0,
+      "insider": "Kress Colette",
+      "role": "Officer, EVP & Chief Financial Officer",
+      "code": "G",
+      "side": "Gift",
+      "shares": 113182.0,
       "price": 0.0,
       "value": 0.0,
-      "held_after": 9639142.0,
-      "security": "Common Stock",
-      "accession": "0001197649-25-000061"
-    },
-    {
-      "date": "2025-12-18",
-      "filed": "2025-12-19",
-      "insider": "HUANG JEN HSUN",
-      "role": "Director, Officer, President and CEO",
-      "code": "J",
-      "side": "Other",
-      "shares": 498131.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 9141011.0,
-      "security": "Common Stock",
-      "accession": "0001197649-25-000061"
-    },
-    {
-      "date": "2025-12-18",
-      "filed": "2025-12-19",
-      "insider": "HUANG JEN HSUN",
-      "role": "Director, Officer, President and CEO",
-      "code": "J",
-      "side": "Other",
-      "shares": 9141011.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 0.0,
-      "security": "Common Stock",
-      "accession": "0001197649-25-000061"
-    },
-    {
-      "date": "2025-12-18",
-      "filed": "2025-12-19",
-      "insider": "HUANG JEN HSUN",
-      "role": "Director, Officer, President and CEO",
-      "code": "J",
-      "side": "Other",
-      "shares": 498131.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 521735113.0,
-      "security": "Common Stock",
-      "accession": "0001197649-25-000061"
-    },
-    {
-      "date": "2025-12-18",
-      "filed": "2025-12-19",
-      "insider": "HUANG JEN HSUN",
-      "role": "Director, Officer, President and CEO",
-      "code": "J",
-      "side": "Other",
-      "shares": 9141011.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 31421011.0,
-      "security": "Common Stock",
-      "accession": "0001197649-25-000061"
+      "held_after": 902052.0,
+      "security": "Common",
+      "accession": "0001588670-25-000017"
     }
   ],
   "summary": {
     "insider_count": 17,
-    "insider_shares": 886930125.0,
-    "insider_pct": 3.680207987551867,
+    "insider_shares": 886929686.0,
+    "insider_pct": 3.695540358333333,
     "institutional_13g_count": 1,
     "institutional_13g_shares": 1777408252.0,
-    "institutional_13g_pct": 7.375137975103735,
+    "institutional_13g_pct": 7.405867716666667,
     "other_13d_count": 0,
     "other_13d_shares": null,
     "other_13d_pct": null,
