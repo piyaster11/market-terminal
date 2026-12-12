@@ -1,6 +1,6 @@
 {
-  "asof": "2026-12-11T04:26:26Z",
-  "asof_bangkok": "2026-12-11T11:26:26+07:00",
+  "asof": "2026-12-12T04:13:49Z",
+  "asof_bangkok": "2026-12-12T11:13:49+07:00",
   "tickers": [
     {
       "ticker": "NVDA",
@@ -8,7 +8,7 @@
       "name": "NVIDIA CORP",
       "cik": "0001045810",
       "holders": 18,
-      "transactions": 187,
+      "transactions": 153,
       "shares_outstanding": 24000000000
     },
     {
@@ -52,8 +52,8 @@
       "available": true,
       "name": "MICROSOFT CORP",
       "cik": "0000789019",
-      "holders": 22,
-      "transactions": 58,
+      "holders": 21,
+      "transactions": 53,
       "shares_outstanding": 7426194552
     },
     {
@@ -111,6 +111,6 @@
       "shares_outstanding": 264756000
     }
   ],
-  "requests_ok": 2436,
-  "requests_fail": 2
+  "requests_ok": 2438,
+  "requests_fail": 0
 }
