@@ -7,8 +7,8 @@
   "shares_outstanding": 3952757946,
   "shares_outstanding_date": "2026-10-15",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-15T08:43:38Z",
-  "asof_bangkok": "2026-12-15T15:43:38+07:00",
+  "asof": "2026-12-16T05:04:23Z",
+  "asof_bangkok": "2026-12-16T12:04:23+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -89,14 +89,14 @@
     },
     {
       "name": "DENHOLM ROBYN M",
-      "position": 85000.0,
-      "latest_chg": 0.0,
-      "file_dt": "2025-05-08",
-      "tx_dt": "2025-05-06",
+      "position": 134387.0,
+      "latest_chg": 49387.0,
+      "file_dt": "2026-12-15",
+      "tx_dt": "2026-12-11",
       "source": "Form 4",
       "type": "insider",
       "role": "Director",
-      "pct": 0.0021503972962982946
+      "pct": 0.003399828723031046
     },
     {
       "name": "Zhu Xiaotong",
@@ -133,6 +133,20 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-11",
+      "filed": "2026-12-15",
+      "insider": "DENHOLM ROBYN M",
+      "role": "Director",
+      "code": "M",
+      "side": "Exercise",
+      "shares": 49387.0,
+      "price": 125.81,
+      "value": 6213378.47,
+      "held_after": 134387.0,
+      "security": "Common Stock",
+      "accession": "0001104659-26-137459"
+    },
     {
       "date": "2026-12-07",
       "filed": "2026-12-08",
@@ -2918,26 +2932,12 @@
       "held_after": 196211.0,
       "security": "Common Stock",
       "accession": "0001104659-25-043625"
-    },
-    {
-      "date": "2025-04-29",
-      "filed": "2025-05-01",
-      "insider": "DENHOLM ROBYN M",
-      "role": "Director",
-      "code": "S",
-      "side": "Sell",
-      "shares": 4311.0,
-      "price": 281.832,
-      "value": 1214977.7519999999,
-      "held_after": 191900.0,
-      "security": "Common Stock",
-      "accession": "0001104659-25-043625"
     }
   ],
   "summary": {
     "insider_count": 8,
-    "insider_shares": 3311795.5,
-    "insider_pct": 0.08378442457756305,
+    "insider_shares": 3361182.5,
+    "insider_pct": 0.08503385600429579,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 407145254.0,
     "institutional_13g_pct": 10.300282981203322,

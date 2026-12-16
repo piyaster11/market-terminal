@@ -7,8 +7,8 @@
   "shares_outstanding": 1640087251,
   "shares_outstanding_date": "2026-10-28",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-15T08:46:21Z",
-  "asof_bangkok": "2026-12-15T15:46:21+07:00",
+  "asof": "2026-12-16T05:05:29Z",
+  "asof_bangkok": "2026-12-16T12:05:29+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -34,14 +34,14 @@
     },
     {
       "name": "Su Lisa T",
-      "position": 3647701.0,
-      "latest_chg": -70000.0,
-      "file_dt": "2026-11-18",
-      "tx_dt": "2026-11-16",
+      "position": 3612701.0,
+      "latest_chg": -35000.0,
+      "file_dt": "2026-12-15",
+      "tx_dt": "2026-12-11",
       "source": "Form 4",
       "type": "insider",
       "role": "Director, Officer, Chair, President & CEO",
-      "pct": 0.2224089601194028
+      "pct": 0.22027492731238846
     },
     {
       "name": "Papermaster Mark D",
@@ -100,14 +100,14 @@
     },
     {
       "name": "GRASBY PAUL DARREN",
-      "position": 117970.0,
-      "latest_chg": 283.0,
-      "file_dt": "2026-11-17",
-      "tx_dt": "2026-11-15",
+      "position": 110470.0,
+      "latest_chg": -7500.0,
+      "file_dt": "2026-12-15",
+      "tx_dt": "2026-12-11",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, EVP & CSO",
-      "pct": 0.007192910006956697
+      "pct": 0.006735617262596476
     },
     {
       "name": "Denzel Nora",
@@ -155,6 +155,34 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-11",
+      "filed": "2026-12-15",
+      "insider": "Su Lisa T",
+      "role": "Director, Officer, Chair, President & CEO",
+      "code": "G",
+      "side": "Gift",
+      "shares": 35000.0,
+      "price": 0.0,
+      "value": 0.0,
+      "held_after": 2926264.0,
+      "security": "Common Stock",
+      "accession": "0000002488-26-000227"
+    },
+    {
+      "date": "2026-12-11",
+      "filed": "2026-12-15",
+      "insider": "GRASBY PAUL DARREN",
+      "role": "Officer, EVP & CSO",
+      "code": "S",
+      "side": "Sell",
+      "shares": 7500.0,
+      "price": 422.79,
+      "value": 3170925.0,
+      "held_after": 110470.0,
+      "security": "Common Stock",
+      "accession": "0000002488-26-000225"
+    },
     {
       "date": "2026-11-17",
       "filed": "2026-11-19",
@@ -2926,40 +2954,12 @@
       "held_after": 2950288.0,
       "security": "Common Stock",
       "accession": "0000002488-26-000107"
-    },
-    {
-      "date": "2026-06-10",
-      "filed": "2026-06-12",
-      "insider": "Su Lisa T",
-      "role": "Director, Officer, Chair, President & CEO",
-      "code": "S",
-      "side": "Sell",
-      "shares": 2891.0,
-      "price": 459.41,
-      "value": 1328154.31,
-      "held_after": 2947397.0,
-      "security": "Common Stock",
-      "accession": "0000002488-26-000107"
-    },
-    {
-      "date": "2026-06-10",
-      "filed": "2026-06-12",
-      "insider": "Su Lisa T",
-      "role": "Director, Officer, Chair, President & CEO",
-      "code": "S",
-      "side": "Sell",
-      "shares": 1700.0,
-      "price": 460.45,
-      "value": 782765.0,
-      "held_after": 2945697.0,
-      "security": "Common Stock",
-      "accession": "0000002488-26-000107"
     }
   ],
   "summary": {
     "insider_count": 11,
-    "insider_shares": 6744549.0,
-    "insider_pct": 0.41123110955759756,
+    "insider_shares": 6702049.0,
+    "insider_pct": 0.40863978400622303,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 247037412.0,
     "institutional_13g_pct": 15.062455479083534,
