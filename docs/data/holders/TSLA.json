@@ -7,8 +7,8 @@
   "shares_outstanding": 3952757946,
   "shares_outstanding_date": "2026-10-15",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-16T20:20:33Z",
-  "asof_bangkok": "2026-12-17T03:20:33+07:00",
+  "asof": "2026-12-17T17:15:21Z",
+  "asof_bangkok": "2026-12-18T00:15:21+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -100,14 +100,14 @@
     },
     {
       "name": "Zhu Xiaotong",
-      "position": 67599.75,
-      "latest_chg": 20000.0,
-      "file_dt": "2026-04-02",
-      "tx_dt": "2026-03-31",
+      "position": 84629.75,
+      "latest_chg": 17030.0,
+      "file_dt": "2026-12-16",
+      "tx_dt": "2026-12-14",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, SVP",
-      "pct": 0.0017101919956522427
+      "pct": 0.0021410304186635365
     },
     {
       "name": "Wilson-Thompson Kathleen",
@@ -133,6 +133,48 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-14",
+      "filed": "2026-12-16",
+      "insider": "Zhu Xiaotong",
+      "role": "Officer, SVP",
+      "code": "M",
+      "side": "Exercise",
+      "shares": 50000.0,
+      "price": 143.61,
+      "value": 7180500.000000001,
+      "held_after": 70000.0,
+      "security": "Common Stock",
+      "accession": "0001104659-26-137966"
+    },
+    {
+      "date": "2026-12-14",
+      "filed": "2026-12-16",
+      "insider": "Zhu Xiaotong",
+      "role": "Officer, SVP",
+      "code": "S",
+      "side": "Sell",
+      "shares": 19970.0,
+      "price": 363.701,
+      "value": 7263108.970000001,
+      "held_after": 50030.0,
+      "security": "Common Stock",
+      "accession": "0001104659-26-137966"
+    },
+    {
+      "date": "2026-12-14",
+      "filed": "2026-12-16",
+      "insider": "Zhu Xiaotong",
+      "role": "Officer, SVP",
+      "code": "S",
+      "side": "Sell",
+      "shares": 13000.0,
+      "price": 366.149,
+      "value": 4759937.0,
+      "held_after": 34599.75,
+      "security": "Common Stock",
+      "accession": "0001104659-26-137966"
+    },
     {
       "date": "2026-12-11",
       "filed": "2026-12-15",
@@ -2890,54 +2932,12 @@
       "held_after": 27249.5,
       "security": "Common Stock",
       "accession": "0001771340-25-000007"
-    },
-    {
-      "date": "2025-05-01",
-      "filed": "2025-05-05",
-      "insider": "Taneja Vaibhav",
-      "role": "Officer, Chief Financial Officer",
-      "code": "S",
-      "side": "Sell",
-      "shares": 300.0,
-      "price": 289.477,
-      "value": 86843.09999999999,
-      "held_after": 26949.5,
-      "security": "Common Stock",
-      "accession": "0001771340-25-000007"
-    },
-    {
-      "date": "2025-04-29",
-      "filed": "2025-05-01",
-      "insider": "DENHOLM ROBYN M",
-      "role": "Director",
-      "code": "M",
-      "side": "Exercise",
-      "shares": 112390.0,
-      "price": 24.73,
-      "value": 2779404.7,
-      "held_after": 197390.0,
-      "security": "Common Stock",
-      "accession": "0001104659-25-043625"
-    },
-    {
-      "date": "2025-04-29",
-      "filed": "2025-05-01",
-      "insider": "DENHOLM ROBYN M",
-      "role": "Director",
-      "code": "S",
-      "side": "Sell",
-      "shares": 1179.0,
-      "price": 280.612,
-      "value": 330841.548,
-      "held_after": 196211.0,
-      "security": "Common Stock",
-      "accession": "0001104659-25-043625"
     }
   ],
   "summary": {
     "insider_count": 8,
-    "insider_shares": 3361182.5,
-    "insider_pct": 0.08503385600429579,
+    "insider_shares": 3378212.5,
+    "insider_pct": 0.08546469442730709,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 407145254.0,
     "institutional_13g_pct": 10.300282981203322,

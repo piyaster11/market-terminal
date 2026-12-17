@@ -7,8 +7,8 @@
   "shares_outstanding": 24000000000,
   "shares_outstanding_date": "2026-12-07",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-16T20:19:41Z",
-  "asof_bangkok": "2026-12-17T03:19:41+07:00",
+  "asof": "2026-12-17T17:14:33Z",
+  "asof_bangkok": "2026-12-18T00:14:33+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -79,14 +79,14 @@
     },
     {
       "name": "Teter Timothy S.",
-      "position": 2980133.0,
-      "latest_chg": -35742.0,
-      "file_dt": "2026-12-11",
-      "tx_dt": "2026-12-09",
+      "position": 2949670.0,
+      "latest_chg": -30463.0,
+      "file_dt": "2026-12-16",
+      "tx_dt": "2026-12-14",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, EVP, General Counsel and Sec",
-      "pct": 0.012417220833333334
+      "pct": 0.012290291666666665
     },
     {
       "name": "SEAWELL A BROOKE",
@@ -211,6 +211,48 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-14",
+      "filed": "2026-12-16",
+      "insider": "Teter Timothy S.",
+      "role": "Officer, EVP, General Counsel and Sec",
+      "code": "S",
+      "side": "Sell",
+      "shares": 4629.0,
+      "price": 127.2796,
+      "value": 589177.2684000001,
+      "held_after": 2683494.0,
+      "security": "Common Stock",
+      "accession": "0001696841-26-000022"
+    },
+    {
+      "date": "2026-12-14",
+      "filed": "2026-12-16",
+      "insider": "Teter Timothy S.",
+      "role": "Officer, EVP, General Counsel and Sec",
+      "code": "S",
+      "side": "Sell",
+      "shares": 16700.0,
+      "price": 128.5293,
+      "value": 2146439.31,
+      "held_after": 2666794.0,
+      "security": "Common Stock",
+      "accession": "0001696841-26-000022"
+    },
+    {
+      "date": "2026-12-14",
+      "filed": "2026-12-16",
+      "insider": "Teter Timothy S.",
+      "role": "Officer, EVP, General Counsel and Sec",
+      "code": "S",
+      "side": "Sell",
+      "shares": 9134.0,
+      "price": 129.1612,
+      "value": 1179758.4008000002,
+      "held_after": 2657660.0,
+      "security": "Common Stock",
+      "accession": "0001696841-26-000022"
+    },
     {
       "date": "2026-12-10",
       "filed": "2026-12-11",
@@ -2324,40 +2366,12 @@
       "held_after": 953524.0,
       "security": "Common",
       "accession": "0001588670-26-000006"
-    },
-    {
-      "date": "2026-03-02",
-      "filed": "2026-03-04",
-      "insider": "Teter Timothy S.",
-      "role": "Officer, EVP, General Counsel and Sec",
-      "code": "A",
-      "side": "Award",
-      "shares": 57488.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 436907.0,
-      "security": "Common Stock",
-      "accession": "0001696841-26-000002"
-    },
-    {
-      "date": "2026-03-02",
-      "filed": "2026-03-04",
-      "insider": "Teter Timothy S.",
-      "role": "Officer, EVP, General Counsel and Sec",
-      "code": "A",
-      "side": "Award",
-      "shares": 40840.0,
-      "price": 0.0,
-      "value": 0.0,
-      "held_after": 477747.0,
-      "security": "Common Stock",
-      "accession": "0001696841-26-000002"
     }
   ],
   "summary": {
     "insider_count": 17,
-    "insider_shares": 887354105.0,
-    "insider_pct": 3.697308770833333,
+    "insider_shares": 887323642.0,
+    "insider_pct": 3.697181841666667,
     "institutional_13g_count": 1,
     "institutional_13g_shares": 1777408252.0,
     "institutional_13g_pct": 7.405867716666667,
