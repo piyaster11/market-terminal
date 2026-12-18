@@ -7,8 +7,8 @@
   "shares_outstanding": 4783976303,
   "shares_outstanding_date": "2026-11-27",
   "shares_outstanding_source": "SEC EDGAR companyfacts dei:EntityCommonStockSharesOutstanding",
-  "asof": "2026-12-17T17:20:30Z",
-  "asof_bangkok": "2026-12-18T00:20:30+07:00",
+  "asof": "2026-12-18T16:56:28Z",
+  "asof_bangkok": "2026-12-18T23:56:28+07:00",
   "available": true,
   "source_note": "Current holders combine 5%+ beneficial owners from SC 13D/13G with insider positions from the latest Form 4 for each reported person. This is not a complete 13F institutional cap table; funds below the 5% Schedule 13 threshold are not included.",
   "holders": [
@@ -89,14 +89,14 @@
     },
     {
       "name": "Brazeal Mark David",
-      "position": 186930.0,
+      "position": 178871.0,
       "latest_chg": -8059.0,
-      "file_dt": "2026-09-17",
-      "tx_dt": "2026-09-15",
+      "file_dt": "2026-12-17",
+      "tx_dt": "2026-12-15",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, Chief Legal & Corp Affairs Ofc",
-      "pct": 0.003907419020507636
+      "pct": 0.003738960828209604
     },
     {
       "name": "Low Check Kian",
@@ -122,14 +122,14 @@
     },
     {
       "name": "O'Toole Amie Thuener",
-      "position": 48597.036,
-      "latest_chg": -1554.0,
-      "file_dt": "2026-09-17",
-      "tx_dt": "2026-09-15",
+      "position": 47047.036,
+      "latest_chg": -1550.0,
+      "file_dt": "2026-12-17",
+      "tx_dt": "2026-12-15",
       "source": "Form 4",
       "type": "insider",
       "role": "Officer, Chief Financial Officer",
-      "pct": 0.0010158293628989156
+      "pct": 0.0009834295368582222
     },
     {
       "name": "You Harry L.",
@@ -166,6 +166,34 @@
     }
   ],
   "insider_transactions": [
+    {
+      "date": "2026-12-15",
+      "filed": "2026-12-17",
+      "insider": "O'Toole Amie Thuener",
+      "role": "Officer, Chief Financial Officer",
+      "code": "F",
+      "side": "Tax",
+      "shares": 1550.0,
+      "price": 349.95,
+      "value": 542422.5,
+      "held_after": 47047.036,
+      "security": "Common Stock, $0.001 par value",
+      "accession": "0001730168-26-000098"
+    },
+    {
+      "date": "2026-12-15",
+      "filed": "2026-12-17",
+      "insider": "Brazeal Mark David",
+      "role": "Officer, Chief Legal & Corp Affairs Ofc",
+      "code": "F",
+      "side": "Tax",
+      "shares": 8059.0,
+      "price": 349.95,
+      "value": 2820247.05,
+      "held_after": 178871.0,
+      "security": "Common Stock, $0.001 par value",
+      "accession": "0001730168-26-000096"
+    },
     {
       "date": "2026-12-14",
       "filed": "2026-12-16",
@@ -2937,40 +2965,12 @@
       "held_after": 134988.0,
       "security": "Common Stock, $0.001 par value",
       "accession": "0002103553-26-000004"
-    },
-    {
-      "date": "2026-03-16",
-      "filed": "2026-03-18",
-      "insider": "Spears Kirsten M.",
-      "role": "Officer, CFO & Chief Accounting Officer",
-      "code": "S",
-      "side": "Sell",
-      "shares": 120.0,
-      "price": 321.463,
-      "value": 38575.560000000005,
-      "held_after": 387794.0,
-      "security": "Common Stock, $0.001 par value",
-      "accession": "0001730168-26-000022"
-    },
-    {
-      "date": "2026-03-16",
-      "filed": "2026-03-18",
-      "insider": "Spears Kirsten M.",
-      "role": "Officer, CFO & Chief Accounting Officer",
-      "code": "S",
-      "side": "Sell",
-      "shares": 1170.0,
-      "price": 322.83,
-      "value": 377711.1,
-      "held_after": 386624.0,
-      "security": "Common Stock, $0.001 par value",
-      "accession": "0001730168-26-000022"
     }
   ],
   "summary": {
     "insider_count": 12,
-    "insider_shares": 8288953.036,
-    "insider_pct": 0.17326492672637303,
+    "insider_shares": 8279344.036,
+    "insider_pct": 0.1730640687080343,
     "institutional_13g_count": 2,
     "institutional_13g_shares": 548214029.0,
     "institutional_13g_pct": 11.459380111398517,
